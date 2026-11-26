@@ -19,6 +19,9 @@ function breakdownColumn(col, R) {
   if (!col) return null;
   const pot = col.relief.addedToPot;
   const youPay = col.paid.sacrifice + col.paid.netPay + col.paid.reliefAtSource + col.paid.topUp;
+  // Gift Aid's higher-rate relief is folded into the claim figure (decided 26 Nov):
+  // it is claimed the same way, so it is not shown as a separate row.
+  const toClaim = col.relief.toClaim + col.relief.giftAidToClaim;
   return {
     adjustedNetIncome: col.ani,
     personalAllowance: col.personalAllowance,
@@ -30,12 +33,11 @@ function breakdownColumn(col, R) {
     intoYourPension: col.pensionGross,
     youPayIn: youPay,
     providerAdds: pot,
-    taxRelief: col.relief.total,
-    reliefGoesIntoPension: pot,
-    reliefToClaim: col.relief.toClaim,
+    taxRelief: col.relief.payroll + pot + toClaim,
+    reliefGoesIntoPension: pot > 0 ? pot : null,          // hide the "goes into your pension" clause at £0
+    reliefToClaim: toClaim,
     reliefMethod: col.reliefMethod,                       // 'payroll' | 'ras' | 'mixed' | 'none'
-    claimCallout: col.relief.toClaim > 0 ? col.relief.toClaim : null,
-    giftAidToClaim: col.relief.giftAidToClaim,
+    claimCallout: toClaim > 0 ? toClaim : null,           // any claimable relief, pension or Gift Aid
     leftInYourPocket: col.leftInPocket,
   };
 }

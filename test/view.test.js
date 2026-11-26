@@ -64,6 +64,22 @@ test('Claim callout only when relief-at-source money exists', () => {
   assert.equal(v.breakdown.before.reliefMethod, 'payroll');
 });
 
+test('Gift Aid relief is inside the claim figure, and the rows still add up', () => {
+  const g = toView({ salary: 110000, giftAid: 8000 }).breakdown.before;
+  assert.equal(g.reliefToClaim, 4000);
+  assert.equal(g.claimCallout, 4000);
+  assert.equal(g.reliefGoesIntoPension, null);
+  assert.equal(g.taxRelief, 4000);
+  const m = toView({ salary: 140000, giftAid: 4000, contributions: [{ method: 'relief_at_source', amount: 8000 }] });
+  const b = m.breakdown.before;
+  assert.equal(b.taxRelief, b.providerAdds + b.reliefToClaim);
+  assert.equal(b.reliefToClaim,
+    require('../engine/analyse.js').analyse({ salary: 140000, giftAid: 4000,
+      contributions: [{ method: 'relief_at_source', amount: 8000 }] }).before.relief.toClaim +
+    require('../engine/analyse.js').analyse({ salary: 140000, giftAid: 4000,
+      contributions: [{ method: 'relief_at_source', amount: 8000 }] }).before.relief.giftAidToClaim);
+});
+
 test('Band A', () => {
   const v = toView({ salary: 92000 });
   assert.deepEqual(v.variants, { resultsHeadlineBlock: 'A', whyBody: 'A' });
