@@ -1,0 +1,88 @@
+// Step 5: the result object, shaped to the Figma results components
+// (file L8TPXs6gFGf2u2TAxlZ9Fd, section "4 Results states").
+//   ResultsHeadlineBlock variants: A, Already-escaped, B, C, D, D reduced headroom, D zero headroom
+//   WhyBody variants: A, B, C, D, D reduced headroom, D zero headroom,
+//     Already-escaped (both), Already-escaped pension only, Already-escaped donations only
+//   ResultsSubBlock ("How it works"): hidden in D zero headroom and donations-only results
+//   Claim callout: only when relief-at-source money exists
+// Every figure here is read from analyse(); nothing is recomputed or rate-based.
+
+const { analyse } = require('./analyse.js');
+
+function bandVariant(a) {
+  if (a.state !== 'D') return a.state === 'escaped' ? 'Already-escaped' : a.state;
+  if (a.subState === 'zeroHeadroom') return 'D zero headroom';
+  return a.headroom >= a._annualAllowance ? 'D' : 'D reduced headroom';
+}
+
+function breakdownColumn(col, R) {
+  if (!col) return null;
+  const pot = col.relief.addedToPot;
+  const youPay = col.paid.sacrifice + col.paid.netPay + col.paid.reliefAtSource + col.paid.topUp;
+  return {
+    adjustedNetIncome: col.ani,
+    personalAllowance: col.personalAllowance,
+    personalAllowanceLost: R.personalAllowance - col.personalAllowance,
+    incomeTax: col.incomeTax,
+    nationalInsurance: col.ni,
+    incomeAfterTaxAndNI: col.incomeAfterTaxAndNI,
+    incomeAfterTaxAndNIMonthly: col.incomeAfterTaxAndNIMonthly,
+    intoYourPension: col.pensionGross,
+    youPayIn: youPay,
+    providerAdds: pot,
+    taxRelief: col.relief.total,
+    reliefGoesIntoPension: pot,
+    reliefToClaim: col.relief.toClaim,
+    reliefMethod: col.reliefMethod,                       // 'payroll' | 'ras' | 'mixed' | 'none'
+    claimCallout: col.relief.toClaim > 0 ? col.relief.toClaim : null,
+    giftAidToClaim: col.relief.giftAidToClaim,
+    leftInYourPocket: col.leftInPocket,
+  };
+}
+
+function toView(input, R) {
+  const { DEFAULT_RATES } = require('./rates.js');
+  R = R || DEFAULT_RATES;
+  const a = analyse(input, R);
+  a._annualAllowance = R.annualAllowance;
+
+  const L = a.before;
+  const hasPension = L.pensionGross > 0;
+  const hasDonations = L.giftAidGross > 0;
+  const band = bandVariant(a);
+
+  let why = band;
+  if (band === 'Already-escaped') {
+    why = hasPension && hasDonations ? 'Already-escaped (both)'
+      : hasPension ? 'Already-escaped pension only' : 'Already-escaped donations only';
+  }
+
+  const donationsOnly = !hasPension && hasDonations;
+  const t = a.topUp;
+
+  return {
+    variants: { resultsHeadlineBlock: band, whyBody: why },
+    state: a.state,
+    partial: a.subState === 'partial',       // B or C partial has no Figma variant yet
+    toggle: a.toggle,
+    headline: t ? { amount: t.gross, costsYou: t.reallyCosts } : null,
+    limitLine: band.startsWith('D'),
+    why: {
+      inTaperZone: a.inTaperZone,
+      existingContributions: Math.round(L.pensionGross + a.employer),
+      allowanceLeft: a.headroom,
+      escapeFigure: a.escapeFigure,
+      penceInThePound: t ? Math.round(t.reliefRate * 100) : null,   // tax-difference, not a fixed 45p or 60p
+      clearBy: a.clearBy,
+      proximity: a.proximity,
+    },
+    howItWorks: (t && band !== 'D zero headroom' && !donationsOnly)
+      ? { youPayInExtra: t.net, providerAdds: t.addedToPot, youClaim: t.taxSaved }
+      : null,
+    breakdown: { before: breakdownColumn(L, R), after: breakdownColumn(a.after, R) },
+    warnings: a.warnings,
+    rates: a.rates,
+  };
+}
+
+module.exports = { toView };
