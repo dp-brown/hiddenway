@@ -10,8 +10,11 @@
 const { analyse } = require('./analyse.js');
 
 function bandVariant(a) {
-  if (a.state !== 'D') return a.state === 'escaped' ? 'Already-escaped' : a.state;
+  if (a.state === 'escaped') return 'Already-escaped';
+  if (a.state === 'A') return 'A';
+  // Zero headroom reads the same in every band: the allowance is used up.
   if (a.subState === 'zeroHeadroom') return 'D zero headroom';
+  if (a.state === 'B' || a.state === 'C') return a.subState === 'partial' ? `${a.state} partial` : a.state;
   return a.headroom >= a._annualAllowance ? 'D' : 'D reduced headroom';
 }
 
@@ -75,6 +78,11 @@ function toView(input, R) {
       allowanceLeft: a.headroom,
       escapeFigure: a.escapeFigure,
       penceInThePound: t ? Math.round(t.reliefRate * 100) : null,   // tax-difference, not a fixed 45p or 60p
+      // Partial B and C (decided 26 Nov): what the top-up buys, and what is still missing.
+      allowanceBack: a.after ? a.after.personalAllowance - L.personalAllowance : null,
+      allowanceComesBack: a.after ? a.after.personalAllowance > L.personalAllowance : null,
+      escapeLeft: t ? Math.max(0, a.escapeFigure - t.gross) : null,
+      rateIsMixed: t ? Math.abs(t.reliefRate - 0.45) > 0.005 && Math.abs(t.reliefRate - 0.6) > 0.005 : null,
       clearBy: a.clearBy,
       proximity: a.proximity,
     },

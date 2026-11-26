@@ -80,6 +80,51 @@ test('Gift Aid relief is inside the claim figure, and the rows still add up', ()
       contributions: [{ method: 'relief_at_source', amount: 8000 }] }).before.relief.giftAidToClaim);
 });
 
+test('Partial B: £170,000 salary, £55,000 sacrifice', () => {
+  const v = toView({ salary: 170000, contributions: [{ method: 'sacrifice', amount: 55000 }] });
+  assert.deepEqual(v.variants, { resultsHeadlineBlock: 'B partial', whyBody: 'B partial' });
+  assert.deepEqual(v.headline, { amount: 5000, costsYou: 2000 });
+  assert.equal(v.why.existingContributions, 55000);
+  assert.equal(v.why.allowanceLeft, 5000);
+  assert.equal(v.why.penceInThePound, 60);
+  assert.equal(v.why.allowanceBack, 2500);
+  assert.equal(v.why.escapeLeft, 10000);
+  assert.equal(v.why.rateIsMixed, false);
+});
+
+test('Partial C, some allowance back: £180,000 salary, £50,000 sacrifice', () => {
+  const v = toView({ salary: 180000, contributions: [{ method: 'sacrifice', amount: 50000 }] });
+  assert.deepEqual(v.variants, { resultsHeadlineBlock: 'C partial', whyBody: 'C partial' });
+  assert.deepEqual(v.headline, { amount: 10000, costsYou: 4729 });
+  assert.equal(v.why.allowanceComesBack, true);
+  assert.equal(v.why.allowanceBack, 2570);
+  assert.equal(v.why.penceInThePound, 53);
+  assert.equal(v.why.rateIsMixed, true);
+  assert.equal(v.why.escapeLeft, 20000);
+});
+
+test('Partial C, none back: £200,000 salary, £45,000 sacrifice', () => {
+  const v = toView({ salary: 200000, contributions: [{ method: 'sacrifice', amount: 45000 }] });
+  assert.equal(v.variants.whyBody, 'C partial');
+  assert.deepEqual(v.headline, { amount: 15000, costsYou: 8250 });
+  assert.equal(v.why.allowanceComesBack, false);
+  assert.equal(v.why.allowanceBack, 0);
+  assert.equal(v.why.penceInThePound, 45);
+  assert.equal(v.why.rateIsMixed, false);
+  assert.equal(v.why.escapeLeft, 40000);
+});
+
+test('Zero headroom in Band B uses the zero-headroom wording', () => {
+  const v = toView({ salary: 175000, contributions: [{ method: 'sacrifice', amount: 60000 }] });
+  assert.equal(v.state, 'B');
+  assert.deepEqual(v.variants, { resultsHeadlineBlock: 'D zero headroom', whyBody: 'D zero headroom' });
+});
+
+test('Full B and C are unchanged', () => {
+  assert.equal(toView({ salary: 118000 }).variants.whyBody, 'B');
+  assert.equal(toView({ salary: 150000 }).variants.whyBody, 'C');
+});
+
 test('Band A', () => {
   const v = toView({ salary: 92000 });
   assert.deepEqual(v.variants, { resultsHeadlineBlock: 'A', whyBody: 'A' });
