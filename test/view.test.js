@@ -83,6 +83,7 @@ test('Gift Aid relief is inside the claim figure, and the rows still add up', ()
 test('Partial B: £170,000 salary, £55,000 sacrifice', () => {
   const v = toView({ salary: 170000, contributions: [{ method: 'sacrifice', amount: 55000 }] });
   assert.deepEqual(v.variants, { resultsHeadlineBlock: 'B partial', whyBody: 'B partial' });
+  assert.equal(v.limitLine, true);
   assert.deepEqual(v.headline, { amount: 5000, costsYou: 2000 });
   assert.equal(v.why.existingContributions, 55000);
   assert.equal(v.why.allowanceLeft, 5000);
@@ -105,7 +106,8 @@ test('Partial C, some allowance back: £180,000 salary, £50,000 sacrifice', () 
 
 test('Partial C, none back: £200,000 salary, £45,000 sacrifice', () => {
   const v = toView({ salary: 200000, contributions: [{ method: 'sacrifice', amount: 45000 }] });
-  assert.equal(v.variants.whyBody, 'C partial');
+  assert.deepEqual(v.variants, { resultsHeadlineBlock: 'C partial', whyBody: 'C partial none back' });
+  assert.equal(v.limitLine, true);
   assert.deepEqual(v.headline, { amount: 15000, costsYou: 8250 });
   assert.equal(v.why.allowanceComesBack, false);
   assert.equal(v.why.allowanceBack, 0);
@@ -122,6 +124,7 @@ test('Zero headroom in Band B uses the zero-headroom wording', () => {
 
 test('Full B and C are unchanged', () => {
   assert.equal(toView({ salary: 118000 }).variants.whyBody, 'B');
+  assert.equal(toView({ salary: 118000 }).limitLine, false);
   assert.equal(toView({ salary: 150000 }).variants.whyBody, 'C');
 });
 

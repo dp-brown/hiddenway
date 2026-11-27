@@ -57,6 +57,8 @@ function toView(input, R) {
   const band = bandVariant(a);
 
   let why = band;
+  // Partial C with nothing back has its own WhyBody variant (decided 27 Nov).
+  if (band === 'C partial' && !(a.after && a.after.personalAllowance > L.personalAllowance)) why = 'C partial none back';
   if (band === 'Already-escaped') {
     why = hasPension && hasDonations ? 'Already-escaped (both)'
       : hasPension ? 'Already-escaped pension only' : 'Already-escaped donations only';
@@ -68,10 +70,10 @@ function toView(input, R) {
   return {
     variants: { resultsHeadlineBlock: band, whyBody: why },
     state: a.state,
-    partial: a.subState === 'partial',       // B or C partial has no Figma variant yet
+    partial: a.subState === 'partial',
     toggle: a.toggle,
     headline: t ? { amount: t.gross, costsYou: t.reallyCosts } : null,
-    limitLine: band.startsWith('D'),
+    limitLine: band.startsWith('D') || band.endsWith('partial'),
     why: {
       inTaperZone: a.inTaperZone,
       existingContributions: Math.round(L.pensionGross + a.employer),
