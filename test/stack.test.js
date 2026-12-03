@@ -104,3 +104,11 @@ test('employer contributions never reduce ANI or create relief', () => {
   assert.equal(a.position.ani, b.position.ani);
   assert.equal(b.relief.taxAndNISaved, 0);
 });
+
+test('A percentage above 100 is rejected as a likely pound amount', () => {
+  const { analyse } = require('../engine/analyse.js');
+  assert.throws(() => analyse({ salary: 120000, contributions: [{ method: 'sacrifice', amount: 5000, unit: 'pct' }] }), /above 100/);
+  assert.throws(() => analyse({ salary: 120000, contributions: [{ method: 'net_pay', amount: 101, unit: 'pct' }] }), /above 100/);
+  assert.throws(() => analyse({ salary: 120000, employer: { amount: 5000, unit: 'pct' } }), /above 100/);
+  assert.doesNotThrow(() => analyse({ salary: 120000, contributions: [{ method: 'sacrifice', amount: 100, unit: 'pct' }] }));
+});

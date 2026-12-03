@@ -70,6 +70,7 @@ function normalise(input, R) {
       continue;
     }
     if (earningType === 'self') errors.push(`${c.method} is not available to the self-employed.`);
+    if (unit === 'pct' && amount > 100) errors.push(`A percentage above 100 (${amount}) looks like a pound amount.`);
     const gross = unit === 'pct' ? salary * amount / 100 : amount;   // a percentage is of gross salary
     if (c.method === 'sacrifice') layers.sacrifice += gross; else layers.netPay += gross;
   }
@@ -78,6 +79,7 @@ function normalise(input, R) {
   layers.giftAid = grossUp(layers.giftAidNet, R.giftAidRate);
 
   const emp = input.employer || { amount: 0 };
+  if (emp.unit === 'pct' && +emp.amount > 100) errors.push(`An employer percentage above 100 (${emp.amount}) looks like a pound amount.`);
   const employer = (emp.unit === 'pct') ? salary * (+emp.amount || 0) / 100 : (+emp.amount || 0);
 
   if (layers.sacrifice + layers.netPay > salary) errors.push('Payroll contributions exceed salary.');
