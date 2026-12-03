@@ -17,6 +17,7 @@
     earningType: 'Choose employed or self-employed.',
     salaryMissing: 'Enter your annual income.',
     notANumber: 'Enter an amount as a number, like 500.',
+    salaryNotANumber: 'Enter your salary as a number.',
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -142,7 +143,7 @@
   function amountError(name, required) {
     const n = parseAmount(fieldEl(name).querySelector('input').value);
     if (n === null) return required ? MESSAGES.salaryMissing : null;
-    if (Number.isNaN(n)) return MESSAGES.notANumber;
+    if (Number.isNaN(n)) return required ? MESSAGES.salaryNotANumber : MESSAGES.notANumber;
     if (required && n === 0) return MESSAGES.salaryMissing;
     return null;
   }
