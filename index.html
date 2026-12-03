@@ -178,15 +178,76 @@
         </section>
       </div>
 
-      <!-- Step 4 of 5: Section / Pension (next build step) -->
+      <!-- Step 4 of 5: Section / Pension -->
       <div class="step" id="step-pension" hidden>
         <hr class="divider">
-        <section class="scaffold" aria-labelledby="pension-title">
+        <section class="scaffold" aria-labelledby="pension-title" data-step="pension">
           <div class="form-head">
             <p class="t-eyebrow">4 of 5</p>
-            <div class="question"><h2 id="pension-title" class="t-h2" tabindex="-1">Pension contributions</h2></div>
+            <div class="question">
+              <h2 id="pension-title" class="t-h2" tabindex="-1">What’s going into your pension?</h2>
+              <p class="t-small">Pension payments can lower the income figure that decides your tax-free allowance. Choose everything that applies.</p>
+            </div>
           </div>
-          <p class="todo t-small">Step 4 is the next build step.</p>
+          <div class="error-block" role="alert" hidden>
+            <p class="t-body-trust">Some answers need fixing</p>
+            <p class="t-body-regular">We need them to work out your tax.</p>
+          </div>
+
+          <div class="contributions form-field" data-field="pensionChoice">
+            <div class="error-message t-message" id="pensionChoice-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+            <div class="row-group" role="group" aria-labelledby="pension-title" data-control>
+
+              <div class="composition">
+                <button type="button" class="type-option type-option--check" role="checkbox" aria-checked="false" data-row="mine" aria-controls="mine-panel">
+                  <span class="type-option-text"><span class="t-value">My contributions</span></span><span class="checkbox" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><rect class="box" x="1" y="1" width="22" height="22" rx="3"/><path class="tick" d="M6 12.5L10.5 17L18 8"/></svg></span>
+                </button>
+                <div class="contribution-list" id="mine-panel" hidden>
+                  <div class="cards" data-cards></div>
+                  <button type="button" class="add-action" data-action="add-contribution">
+                    <img src="assets/icon-plus.svg" width="24" height="24" alt=""><span>Add contribution</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="composition" data-employer-composition>
+                <button type="button" class="type-option type-option--check" role="checkbox" aria-checked="false" data-row="employer" aria-controls="employer-panel">
+                  <span class="type-option-text"><span class="t-value">My employer’s contributions</span></span><span class="checkbox" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><rect class="box" x="1" y="1" width="22" height="22" rx="3"/><path class="tick" d="M6 12.5L10.5 17L18 8"/></svg></span>
+                </button>
+                <div class="employer-panel" id="employer-panel" hidden>
+                  <div class="amount-card form-field" data-field="employer">
+                    <p class="t-mono-label" id="employer-label">MY EMPLOYER’S CONTRIBUTIONS</p>
+                    <div class="error-message t-message" id="employer-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+                    <div class="amount-field" data-unit="pct" data-amount-field></div>
+                  </div>
+                  <p class="t-helper">Only enter what your employer pays in from their own money. If you give up salary in exchange for pension, put that under your contributions, even though your payslip may show it as an employer amount.</p>
+                </div>
+              </div>
+
+              <button type="button" class="type-option type-option--check" role="checkbox" aria-checked="false" data-row="none">
+                <span class="type-option-text"><span class="t-value">I don’t pay into a pension</span></span><span class="checkbox" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><rect class="box" x="1" y="1" width="22" height="22" rx="3"/><path class="tick" d="M6 12.5L10.5 17L18 8"/></svg></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="warning-block" role="status" data-warning-60k hidden>
+            <p class="t-body-trust">These add up to more than £60,000</p>
+            <p class="t-body-regular">That’s the standard yearly limit for pension tax relief. Unused allowance from earlier years may let you pay in more, so check your position at <a href="https://www.gov.uk/tax-on-your-private-pension/annual-allowance" target="_blank" rel="noopener">gov.uk</a>.</p>
+          </div>
+
+          <button type="button" class="btn btn-secondary" data-action="next">Next</button>
+        </section>
+      </div>
+
+      <!-- Step 5 of 5: Section / Charity (next build step) -->
+      <div class="step" id="step-charity" hidden>
+        <hr class="divider">
+        <section class="scaffold" aria-labelledby="charity-title">
+          <div class="form-head">
+            <p class="t-eyebrow">5 of 5</p>
+            <div class="question"><h2 id="charity-title" class="t-h2" tabindex="-1">Charitable donations</h2></div>
+          </div>
+          <p class="todo t-small">Step 5 is the next build step.</p>
         </section>
       </div>
 

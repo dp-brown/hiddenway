@@ -205,3 +205,106 @@ button { font: inherit; color: inherit; }
   font-family: var(--font-body); font-size: 16px; line-height: 1.6; font-weight: 400; color: var(--color-ink-primary);
 }
 .input input::placeholder { color: var(--color-ink-secondary); opacity: 1; }
+
+/* ── Pension step ────────────────────────────────────────── */
+:root {
+  --color-warning-surface: #faf2e4;
+  --color-warning-ink: #70551e;
+}
+.t-mono-label { font-family: var(--font-mono); font-weight: 500; font-size: 14px; line-height: normal; letter-spacing: 0.12em; color: var(--color-ink-secondary); text-transform: uppercase; }
+.t-bold-small { font-size: 14px; line-height: 24px; font-weight: 700; }
+
+.contributions { gap: var(--spacing-xs); }
+.row-group { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.composition { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+
+/* TypeOption: selectable row, Indicator=Radio or Checkbox */
+.type-option {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  width: 100%; text-align: left; cursor: pointer;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  background: var(--color-fill-field);
+  border: 1.5px solid var(--color-border-interactive);
+  border-radius: var(--radius-xs);
+}
+.type-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.type-option-text .desc { font-size: 14px; line-height: 24px; color: var(--color-ink-secondary); }
+.type-option:hover { border-color: var(--color-border-interactive-hover); }
+.type-option:focus-visible { outline: none; border-color: var(--color-border-focus); box-shadow: 0 0 0 0.5px var(--color-border-focus); }
+.type-option[aria-checked="true"] { background: var(--color-fill-selected); border: 2px solid var(--color-border-selected); padding: calc(var(--spacing-2xs) - 0.5px) calc(var(--spacing-sm) - 0.5px); }
+.type-option.is-error, .form-field[data-invalid] > .row-group > .type-option, .form-field[data-invalid] > .row-group > .composition > .type-option, .form-field[data-invalid]:not(.is-duplicate) > .type-options > .type-option { border-color: var(--color-error-ink); }
+.type-option[aria-checked="true"].is-error { border-color: var(--color-error-ink); }
+
+/* Indicators */
+.type-option .radio { flex: none; width: 24px; height: 24px; }
+.type-option .radio .ring { fill: #fff; stroke: var(--color-border-interactive); stroke-width: 2; }
+.type-option .radio .dot { fill: var(--color-ink-primary); display: none; }
+.type-option[aria-checked="true"] .radio .ring { stroke: var(--color-ink-primary); }
+.type-option[aria-checked="true"] .radio .dot { display: block; }
+.checkbox { flex: none; width: 24px; height: 24px; }
+.checkbox svg { display: block; }
+.checkbox .box { fill: var(--color-fill-field); stroke: var(--color-border-interactive); stroke-width: 2; }
+.checkbox .tick { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.type-option[aria-checked="true"] .checkbox .box { fill: var(--color-ink-primary); stroke: var(--color-ink-primary); }
+.type-option[aria-checked="true"] .checkbox .tick { display: block; }
+
+/* Contribution list and cards */
+.contribution-list { display: flex; flex-direction: column; gap: var(--spacing-lg); padding-bottom: var(--spacing-md); }
+.contribution-list[hidden], .employer-panel[hidden] { display: none; }
+.cards { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.contribution-card { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.card-header { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.link-button { background: none; border: 0; padding: 0; cursor: pointer; font-size: 14px; line-height: 24px; font-weight: 700; color: var(--color-ink-primary); }
+.link-button:hover { text-decoration: underline; }
+.link-button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.type-options { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.method-field { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.amount-block { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.amount-block[hidden] { display: none; }
+.net-label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 24px; }
+.net-label .help { color: var(--color-ink-secondary); }
+
+.add-action {
+  display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; width: 100%;
+  background: none; border: 0; cursor: pointer;
+  font-family: var(--font-body); font-size: 18px; line-height: 32px; font-weight: 600; color: var(--color-ink-primary);
+}
+.add-action:hover span { text-decoration: underline; }
+.add-action:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+
+/* ContributionAmountField: TabSwitch (£/%) joined to the input; they error together */
+.amount-field { display: flex; flex-direction: column; }
+.tab-switch {
+  display: flex; height: 44px;
+  background: var(--color-fill-selected);
+  border: 2px solid var(--color-border-interactive); border-bottom: 0;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+.tab { flex: 1; padding: 4px; background: none; border: 0; cursor: pointer; display: flex; }
+.tab span {
+  flex: 1; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs);
+  font-size: 16px; line-height: 32px; font-weight: 700; color: var(--color-ink-secondary);
+}
+.tab[aria-checked="true"] span { background: var(--color-surface-inverse); color: var(--color-ink-inverse); }
+.tab:hover:not([aria-checked="true"]) span { color: var(--color-ink-primary); }
+.tab:focus-visible { outline: none; }
+.tab:focus-visible span { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+.amount-field .input { border-radius: 0 0 var(--radius-xs) var(--radius-xs); }
+.amount-field.no-toggle .input { border-radius: var(--radius-xs); }
+.form-field[data-invalid] .tab-switch { border-color: var(--color-error-ink); }
+.form-field[data-invalid] .amount-field .input-adornment,
+.form-field[data-invalid] .amount-field input::placeholder { color: var(--color-error-ink); }
+
+.amount-card { gap: var(--spacing-xs); }
+.employer-panel { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+
+/* WarningBlock Type=Warning: advisory, never blocks */
+.warning-block {
+  background: var(--color-warning-surface); color: var(--color-warning-ink);
+  padding: var(--spacing-md); border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; gap: var(--spacing-xs);
+}
+.warning-block[hidden] { display: none; }
+.warning-block a { color: inherit; font-weight: 700; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-employer-composition][hidden] { display: none; }

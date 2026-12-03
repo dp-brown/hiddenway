@@ -11,6 +11,13 @@
     dividends: 0,
     savings: 0,
     rental: 0,
+    pension: {
+      mine: false,          // "My contributions" ticked
+      employerOn: false,    // "My employer's contributions" ticked
+      none: false,          // "I don't pay into a pension" ticked
+      cards: [],            // [{ id, method: null|'sacrifice'|'net_pay'|'relief_at_source', unit: 'gbp'|'pct', raw: '' }]
+      employer: { unit: 'pct', raw: '' },
+    },
   };
 
   const MESSAGES = {
@@ -18,6 +25,13 @@
     salaryMissing: 'Enter your annual income.',
     notANumber: 'Enter an amount as a number, like 500.',
     salaryNotANumber: 'Enter your salary as a number.',
+    pensionNoneChosen: 'Choose how you pay into a pension, or choose I don’t pay into a pension.',
+    methodMissing: 'Choose how you pay this in.',
+    methodDuplicate: 'You’ve already added this method. Choose a different one, or change the first.',
+    amountMissing: 'Enter how much you pay in.',
+    percentOver100: 'Enter a percentage of your salary',
+    employerMissingPct: 'Enter your employer’s percentage.',
+    employerMissingGbp: 'Enter your employer’s amount.',
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,6 +49,18 @@
 
   function formatAmount(n) {
     return n.toLocaleString('en-GB', { maximumFractionDigits: 2 });
+  }
+
+  // Tidy a £ amount when the field loses focus (120000 → 120,000).
+  // Chrome scrolls an input into view when its value is set during blur, which can move
+  // the button being tapped out from under the pointer, so the scroll position is kept.
+  function tidyOnBlur(input) {
+    const n = parseAmount(input.value);
+    if (!Number.isFinite(n)) return input.value;
+    const x = window.scrollX, y = window.scrollY;
+    input.value = formatAmount(n);
+    if (window.scrollY !== y || window.scrollX !== x) window.scrollTo(x, y);
+    return input.value;
   }
 
   // ── Reveal and scroll ─────────────────────────────────────
@@ -57,8 +83,8 @@
     return field.querySelector('input') || field.querySelector('[data-control]');
   }
 
-  function setFieldError(name, message) {
-    const field = fieldEl(name);
+  function setFieldError(nameOrEl, message) {
+    const field = typeof nameOrEl === 'string' ? fieldEl(nameOrEl) : nameOrEl;
     const control = controlOf(field);
     const msg = field.querySelector('.error-message');
     const help = field.querySelector('.t-helper');
@@ -91,7 +117,9 @@
     const field = section.querySelector('[data-invalid]');
     if (!field) return;
     field.scrollIntoView({ behavior: scrollBehaviour(), block: 'center' });
-    const target = field.querySelector('input') || field.querySelector('[role="radio"][tabindex="0"]');
+    const visible = el => el.offsetParent !== null;
+    const candidates = Array.from(field.querySelectorAll('input, [role="radio"][tabindex="0"], [role="checkbox"]')).filter(visible);
+    const target = candidates[0];
     if (target) target.focus({ preventScroll: true });
   }
 
@@ -134,10 +162,7 @@
       if (!field.hasAttribute('data-invalid')) return;
       if (amountError(name, required) === null) { setFieldError(name, null); clearBannerIfFixed(section); }
     });
-    input.addEventListener('blur', () => {
-      const n = parseAmount(input.value);
-      if (Number.isFinite(n)) input.value = formatAmount(n);
-    });
+    input.addEventListener('blur', () => tidyOnBlur(input));
   }
 
   function amountError(name, required) {
@@ -151,6 +176,285 @@
   function readAmount(name) {
     const n = parseAmount(fieldEl(name).querySelector('input').value);
     return Number.isFinite(n) ? n : 0;
+  }
+
+
+  // ── Pension step ──────────────────────────────────────────
+  const METHODS = [
+    { value: 'sacrifice', title: 'Salary sacrifice', desc: 'My salary is lower and my employer pays the difference into my pension. My payslip may show it as an employer payment.' },
+    { value: 'net_pay', title: 'From pay, before tax', desc: 'Taken from my pay before tax is worked out. My provider doesn’t add anything.' },
+    { value: 'relief_at_source', title: 'I pay in myself', desc: 'I pay from my bank account, or from pay after tax, and my provider adds 25%.' },
+  ];
+  const ANNUAL_ALLOWANCE = 60000;
+  const P = state.pension;
+  let cardSeq = 0;
+  const pensionSection = () => document.querySelector('[data-step="pension"]');
+  const ALERT = '<img src="assets/icon-circle-alert.svg" width="20" height="20" alt="">';
+  const RADIO = '<span class="radio" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="11"/><circle class="dot" cx="12" cy="12" r="8"/></svg></span>';
+
+  // Self-employed people (sole traders) only have "I pay in myself" and no employer row.
+  const methodsFor = () => state.earningType === 'self' ? METHODS.filter(m => m.value === 'relief_at_source') : METHODS;
+
+  // Salary sacrifice and net pay default to % (decided 3 Dec). Relief at source is £ only.
+  const defaultUnit = method => method === 'relief_at_source' ? 'gbp' : 'pct';
+
+  function amountFieldHTML(id, unit, showToggle, labelledBy) {
+    const toggle = showToggle ? `
+      <div class="tab-switch" role="radiogroup" aria-label="Unit">
+        <button type="button" class="tab" role="radio" aria-checked="${unit === 'gbp'}" data-unit="gbp"><span>£</span></button>
+        <button type="button" class="tab" role="radio" aria-checked="${unit === 'pct'}" data-unit="pct"><span>%</span></button>
+      </div>` : '';
+    const adornL = unit === 'gbp' ? '<span class="input-adornment" aria-hidden="true">£</span>' : '';
+    const adornR = unit === 'pct' ? '<span class="input-adornment" aria-hidden="true">%</span>' : '';
+    const ph = unit === 'pct' ? 'Enter percentage of salary' : 'Enter amount';
+    return `${toggle}
+      <div class="input">${adornL}<input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ph}" aria-labelledby="${labelledBy}">${adornR}</div>`;
+  }
+
+  function renderCards() {
+    const host = document.querySelector('[data-cards]');
+    host.innerHTML = '';
+    P.cards.forEach((card, i) => {
+      const n = i + 1;
+      const el = document.createElement('div');
+      el.className = 'contribution-card';
+      el.dataset.card = card.id;
+      const methods = methodsFor();
+      el.innerHTML = `
+        <div class="card-header">
+          <p class="t-mono-label" id="card-${card.id}-label">Contribution ${n}</p>
+          <button type="button" class="link-button" data-action="delete-card" aria-label="Delete contribution ${n}">Delete</button>
+        </div>
+        <div class="method-field form-field" data-card-method>
+          <div class="error-message t-message" id="card-${card.id}-method-error" hidden>${ALERT}<span></span></div>
+          <div class="type-options" role="radiogroup" aria-labelledby="card-${card.id}-label" data-control>
+            ${methods.map(m => `
+              <button type="button" class="type-option" role="radio" aria-checked="${card.method === m.value}" data-value="${m.value}">
+                <span class="type-option-text"><span class="t-value">${m.title}</span><span class="desc">${m.desc}</span></span>${RADIO}
+              </button>`).join('')}
+          </div>
+        </div>
+        <div class="amount-block form-field" data-card-amount ${card.method ? '' : 'hidden'}>
+          ${card.method === 'relief_at_source' ? `
+          <div class="net-label" id="card-${card.id}-amount-label">
+            <span class="t-bold-small">How much do you pay in?</span>
+            <span class="help">The amount that leaves your bank. Your provider adds 25% on top, and we account for that.</span>
+          </div>` : `<span class="visually-hidden" id="card-${card.id}-amount-label">Contribution ${n} amount</span>`}
+          <div class="error-message t-message" id="card-${card.id}-amount-error" hidden>${ALERT}<span></span></div>
+          <div class="amount-field ${card.method === 'relief_at_source' ? 'no-toggle' : ''}">
+            ${card.method ? amountFieldHTML(`card-${card.id}-amount`, card.unit, card.method !== 'relief_at_source', `card-${card.id}-amount-label`) : ''}
+          </div>
+        </div>`;
+      host.appendChild(el);
+      const input = el.querySelector('input');
+      if (input) input.value = card.raw;
+      wireCard(el, card);
+    });
+  }
+
+  function wireCard(el, card) {
+    const opts = Array.from(el.querySelectorAll('.type-options [role="radio"]'));
+    const pick = (o, focus) => {
+      if (card.method === o.dataset.value) return;
+      // Switching the method resets the amount, and the unit to the method's default.
+      card.method = o.dataset.value; card.raw = ''; card.unit = defaultUnit(card.method);
+      renderCards(); onPensionChange();
+      const again = document.querySelector(`[data-card="${card.id}"] .type-options [data-value="${card.method}"]`);
+      if (focus && again) again.focus();
+      revalidatePensionIfShown();
+    };
+    opts.forEach((o, i) => {
+      o.tabIndex = (card.method ? o.dataset.value === card.method : i === 0) ? 0 : -1;
+      o.addEventListener('click', () => pick(o, false));
+      o.addEventListener('keydown', e => {
+        let next = null;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = opts[(i + 1) % opts.length];
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = opts[(i - 1 + opts.length) % opts.length];
+        if (next) { e.preventDefault(); pick(next, true); }
+      });
+    });
+    el.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      if (card.unit === t.dataset.unit) return;
+      card.unit = t.dataset.unit; card.raw = '';   // clear on switch: never convert
+      renderCards(); onPensionChange();
+      document.querySelector(`[data-card="${card.id}"] .tab[data-unit="${card.unit}"]`).focus();
+      revalidatePensionIfShown();
+    }));
+    const input = el.querySelector('input');
+    if (input) {
+      input.addEventListener('input', () => { card.raw = input.value; onPensionChange(); revalidatePensionIfShown(); });
+      input.addEventListener('blur', () => { if (card.unit === 'gbp') card.raw = tidyOnBlur(input); });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pensionSection().querySelector('[data-action="next"]').click(); } });
+    }
+    el.querySelector('[data-action="delete-card"]').addEventListener('click', () => {
+      const idx = P.cards.indexOf(card);
+      P.cards.splice(idx, 1);
+      // Deleting the last card unticks its row.
+      if (P.cards.length === 0) setRow('mine', false);
+      renderCards(); onPensionChange(); revalidatePensionIfShown();
+      const cards = document.querySelectorAll('.contribution-card');
+      const focusTo = cards[Math.min(idx, cards.length - 1)];
+      (focusTo ? focusTo.querySelector('[role="radio"][tabindex="0"]') : document.querySelector('[data-row="mine"]')).focus();
+    });
+  }
+
+  function addCard() {
+    const methods = methodsFor();
+    const only = methods.length === 1 ? methods[0].value : null;
+    P.cards.push({ id: ++cardSeq, method: only, unit: defaultUnit(only), raw: '' });
+    renderCards();
+  }
+
+  function renderEmployer() {
+    const host = document.querySelector('[data-field="employer"] [data-amount-field]');
+    host.innerHTML = amountFieldHTML('employer-amount', P.employer.unit, true, 'employer-label');
+    const input = host.querySelector('input');
+    input.value = P.employer.raw;
+    host.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      if (P.employer.unit === t.dataset.unit) return;
+      P.employer.unit = t.dataset.unit; P.employer.raw = '';
+      renderEmployer(); onPensionChange();
+      host.querySelector(`.tab[data-unit="${P.employer.unit}"]`).focus();
+      revalidatePensionIfShown();
+    }));
+    input.addEventListener('input', () => { P.employer.raw = input.value; onPensionChange(); revalidatePensionIfShown(); });
+    input.addEventListener('blur', () => { if (P.employer.unit === 'gbp') P.employer.raw = tidyOnBlur(input); });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pensionSection().querySelector('[data-action="next"]').click(); } });
+  }
+
+  function setRow(row, on) {
+    const btn = document.querySelector(`[data-row="${row}"]`);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (row === 'mine') { P.mine = on; document.getElementById('mine-panel').hidden = !on; }
+    if (row === 'employer') { P.employerOn = on; document.getElementById('employer-panel').hidden = !on; }
+    if (row === 'none') { P.none = on; }
+  }
+
+  function toggleRow(row) {
+    const on = !(row === 'mine' ? P.mine : row === 'employer' ? P.employerOn : P.none);
+    if (row === 'none' && on) {
+      // Exclusive: clears and collapses the other rows.
+      setRow('mine', false); setRow('employer', false);
+      P.cards = []; P.employer = { unit: 'pct', raw: '' };
+      renderCards(); renderEmployer();
+    } else if (on) {
+      setRow('none', false);
+    }
+    if (row === 'mine') {
+      if (on && P.cards.length === 0) addCard();
+      if (!on) { P.cards = []; renderCards(); }
+    }
+    if (row === 'employer' && !on) { P.employer = { unit: 'pct', raw: '' }; renderEmployer(); }
+    setRow(row, on);
+    onPensionChange();
+    revalidatePensionIfShown();
+  }
+
+  // Gross amounts, for the £60,000 warning. Headroom counts personal, employer and sacrifice.
+  function grossPensionTotal() {
+    const salary = state.salary || 0;
+    let total = 0;
+    for (const c of P.cards) {
+      const n = parseAmount(c.raw);
+      if (!c.method || !Number.isFinite(n)) continue;
+      if (c.method === 'relief_at_source') total += n / 0.8;
+      else total += c.unit === 'pct' ? salary * n / 100 : n;
+    }
+    if (P.employerOn) {
+      const n = parseAmount(P.employer.raw);
+      if (Number.isFinite(n)) total += P.employer.unit === 'pct' ? salary * n / 100 : n;
+    }
+    return total;
+  }
+
+  function onPensionChange() {
+    document.querySelector('[data-warning-60k]').hidden = !(grossPensionTotal() > ANNUAL_ALLOWANCE);
+  }
+
+  let pensionErrorsShown = false;
+  function revalidatePensionIfShown() {
+    if (!pensionErrorsShown) return;
+    validatePension();
+    clearBannerIfFixed(pensionSection());
+  }
+
+  function pctOrAmountError(raw, unit, missingMsg) {
+    const n = parseAmount(raw);
+    if (n === null || n === 0) return missingMsg;
+    if (Number.isNaN(n)) return MESSAGES.notANumber;
+    if (unit === 'pct' && n > 100) return MESSAGES.percentOver100;
+    return null;
+  }
+
+  function validatePension() {
+    let ok = true;
+    const anyChosen = P.mine || P.employerOn || P.none;
+    setFieldError('pensionChoice', anyChosen ? null : MESSAGES.pensionNoneChosen);
+    if (!anyChosen) ok = false;
+
+    const seen = new Set();
+    P.cards.forEach(card => {
+      const el = document.querySelector(`[data-card="${card.id}"]`);
+      const methodField = el.querySelector('[data-card-method]');
+      let mErr = null;
+      if (!card.method) mErr = MESSAGES.methodMissing;
+      else if (seen.has(card.method)) mErr = MESSAGES.methodDuplicate;
+      if (card.method) seen.add(card.method);
+      setFieldError(methodField, mErr);
+      methodField.classList.toggle('is-duplicate', mErr === MESSAGES.methodDuplicate);
+      el.querySelectorAll('.type-options .type-option').forEach(o => o.classList.toggle('is-error', mErr === MESSAGES.methodDuplicate && o.dataset.value === card.method));
+      if (mErr) ok = false;
+      if (card.method) {
+        const aErr = pctOrAmountError(card.raw, card.unit, MESSAGES.amountMissing);
+        setFieldError(el.querySelector('[data-card-amount]'), aErr);
+        if (aErr) ok = false;
+      }
+    });
+
+    if (P.employerOn) {
+      const eErr = pctOrAmountError(P.employer.raw, P.employer.unit,
+        P.employer.unit === 'pct' ? MESSAGES.employerMissingPct : MESSAGES.employerMissingGbp);
+      // The engine's employer cap is enforced here too; the message stays the plain one (decided 3 Dec).
+      setFieldError('employer', eErr === MESSAGES.percentOver100 ? MESSAGES.employerMissingPct : eErr);
+      if (eErr) ok = false;
+    } else {
+      setFieldError('employer', null);
+    }
+    return ok;
+  }
+
+  // Shape the answers for the engine.
+  function engineInput() {
+    const contributions = P.cards.filter(c => c.method).map(c => ({ method: c.method, amount: parseAmount(c.raw) || 0, unit: c.unit }));
+    const employer = P.employerOn ? { amount: parseAmount(P.employer.raw) || 0, unit: P.employer.unit } : { amount: 0, unit: 'gbp' };
+    return {
+      earningType: state.earningType, salary: state.salary || 0,
+      dividends: state.dividends, savings: state.savings, rental: state.rental,
+      contributions, employer, giftAid: 0,
+    };
+  }
+
+  function initPension() {
+    document.querySelectorAll('[data-row]').forEach(btn => {
+      btn.addEventListener('click', () => toggleRow(btn.dataset.row));
+    });
+    document.querySelector('[data-action="add-contribution"]').addEventListener('click', () => {
+      addCard();
+      const cards = document.querySelectorAll('.contribution-card');
+      cards[cards.length - 1].querySelector('[role="radio"]').focus();
+      revalidatePensionIfShown();
+    });
+    renderEmployer();
+  }
+
+  // Called when step 4 opens: the method list depends on step 1.
+  function preparePension() {
+    document.querySelector('[data-employer-composition]').hidden = state.earningType === 'self';
+    if (state.earningType === 'self') {
+      if (P.employerOn) toggleRow('employer');
+      P.cards.forEach(c => { if (c.method !== 'relief_at_source') { c.method = 'relief_at_source'; c.unit = 'gbp'; c.raw = ''; } });
+    }
+    renderCards(); onPensionChange();
   }
 
   // ── Validators, one per step ──────────────────────────────
@@ -175,9 +479,14 @@
       });
       return ok;
     },
+    pension() {
+      pensionErrorsShown = true;
+      return validatePension();
+    },
   };
 
-  const nextStep = { earn: 'step-income', income: 'step-other', other: 'step-pension' };
+  const nextStep = { earn: 'step-income', income: 'step-other', other: 'step-pension', pension: 'step-charity' };
+  const beforeReveal = { 'step-pension': preparePension };
 
   // ── Wire up ───────────────────────────────────────────────
   document.querySelector('[data-action="start"]').addEventListener('click', () => reveal('step-earn'));
@@ -190,6 +499,8 @@
 
   initAmountField('salary', { required: true });
   ['dividends', 'savings', 'rental'].forEach(name => initAmountField(name, { required: false }));
+
+  initPension();
 
   // Enter in a text field acts as Next for its section.
   document.querySelectorAll('[data-step] input').forEach(input => {
@@ -210,10 +521,11 @@
         return;
       }
       setBanner(section, false);
+      if (beforeReveal[nextStep[key]]) beforeReveal[nextStep[key]]();
       reveal(nextStep[key]);
     });
   });
 
   // Exposed for the build and for checks in the console. Not part of the UI.
-  window.HiddenWayApp = { state, parseAmount };
+  window.HiddenWayApp = { state, parseAmount, engineInput };
 })();
