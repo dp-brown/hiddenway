@@ -1,0 +1,183 @@
+/* HiddenWay — tokens and components from the Figma file (Foundations and Components pages). */
+
+:root {
+  /* colour */
+  --color-canvas: #fafaf9;
+  --color-ink-primary: #1c1b1a;
+  --color-ink-secondary: #57534e;
+  --color-ink-inverse: #ffffff;
+  --color-hairline: #e2e0dc;
+  --color-fill-field: #ffffff;
+  --color-fill-selected: #f2f1ef;
+  --color-fill-disabled: #fafaf9;
+  --color-border-interactive: #8c867b;
+  --color-border-interactive-hover: #57534e;
+  --color-border-focus: #1c1b1a;
+  --color-border-selected: #383532;
+  --color-border-disabled: #e2e0dc;
+  --color-error-ink: #79362a;
+  --color-error-surface: #faeeeb;
+  --color-info-ink: #33505a;
+  --color-info-surface: #edf1f2;
+  --color-surface-inverse: #1c1b1a;
+
+  /* spacing */
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-2xs: 14px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 32px;
+  --spacing-xl: 40px;
+  --spacing-2xl: 64px;
+
+  /* radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+
+  /* type families */
+  --font-display: "Libre Baskerville", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+
+  /* motion */
+  --reveal-duration: 200ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul { margin: 0; }
+button { font: inherit; color: inherit; }
+
+/* ── Type styles ─────────────────────────────────────────── */
+.t-h1 { font-family: var(--font-display); font-weight: 700; font-size: 45px; line-height: normal; letter-spacing: -0.06em; }
+.t-h2 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: normal; letter-spacing: -0.03em; }
+.t-eyebrow { font-family: var(--font-mono); font-weight: 500; font-size: 14px; line-height: normal; letter-spacing: 0.12em; }
+.t-intro { font-size: 18px; line-height: 32px; font-weight: 400; }
+.t-trust { font-size: 18px; line-height: 32px; font-weight: 600; }
+.t-body-trust { font-size: 18px; line-height: 1.5; font-weight: 600; }
+.t-body { font-size: 16px; line-height: 32px; font-weight: 400; }
+.t-body-regular { font-size: 16px; line-height: 1.6; font-weight: 400; }
+.t-small { font-size: 14px; line-height: 24px; font-weight: 400; color: var(--color-ink-secondary); }
+.t-message { font-size: 14px; line-height: 24px; font-weight: 600; }
+.t-value { font-size: 16px; line-height: 32px; font-weight: 800; }
+
+/* ── Page layout ─────────────────────────────────────────── */
+/* Mobile: 32 side margins, header at 80. Desktop (1440 frame): 1200 content, a 200 margin rail, 40 gap, 600 reading column. */
+.page { padding: 80px 32px 40px; }
+.site-header { margin-bottom: var(--spacing-2xl); }
+.reading { max-width: 600px; }
+
+@media (min-width: 1024px) {
+  .page { max-width: 1200px; margin: 0 auto; padding: 48px 0 40px; }
+  .page-inner { padding-left: 240px; }   /* 200 rail + 40 gap */
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .page { padding-left: 40px; padding-right: 40px; }
+  .page-inner { padding-left: 0; }
+}
+
+/* ── Header / logo ───────────────────────────────────────── */
+.logo { display: inline-grid; text-decoration: none; color: var(--color-ink-primary); }
+.logo > * { grid-area: 1 / 1; }
+.logo-word { margin-left: 41px; font-size: 16px; line-height: 32px; }
+.logo-word .hidden { font-weight: 400; letter-spacing: -0.03em; }
+.logo-word .way { font-weight: 800; }
+.logo-mark { margin-top: 19px; width: 163px; height: 24px; display: block; }
+
+/* ── Divider between sections ───────────────────────────── */
+.divider { border: 0; border-top: 2px solid var(--color-hairline); margin: var(--spacing-2xl) 0; }
+
+/* ── Sections ────────────────────────────────────────────── */
+.section-intro { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.section-intro .intro-head { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.trust-markers { list-style: none; padding: 0; }
+
+.scaffold { display: flex; flex-direction: column; gap: var(--spacing-sm); align-items: flex-start; }
+.scaffold > * { width: 100%; }
+.scaffold > .btn { width: auto; }
+.scaffold--scope { gap: var(--spacing-md); }
+.form-head { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.question { display: flex; flex-direction: column; gap: var(--spacing-xxs); }
+.question h2:focus { outline: none; }
+
+/* Scope lists */
+.scope-lists { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.scope-list h3 { padding-bottom: var(--spacing-xs); }
+.scope-list ul { padding-left: 24px; }
+
+/* Reveal: a section enters with a height-expand and fade */
+.step[hidden] { display: none; }
+.step.is-entering { animation: reveal var(--reveal-duration) ease-out both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .step.is-entering { animation: none; }
+  html { scroll-behavior: auto !important; }
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
+  padding: var(--spacing-2xs) var(--spacing-md);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-body); font-size: 18px; line-height: 32px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.btn-primary { background: var(--color-ink-primary); color: var(--color-ink-inverse); border: 0; }
+.btn-primary:hover { background: #383532; }
+.btn-secondary { background: transparent; border: 1.5px solid var(--color-border-interactive); color: var(--color-ink-primary); }
+.btn-secondary:hover { border-color: var(--color-border-interactive-hover); }
+.btn:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+/* ── Error banner (WarningBlock Type=Error) ─────────────── */
+.error-block {
+  background: var(--color-error-surface); color: var(--color-error-ink);
+  padding: var(--spacing-md); border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; gap: var(--spacing-xs);
+}
+.error-block[hidden] { display: none; }
+
+/* ── Inline error message ───────────────────────────────── */
+.error-message { display: flex; gap: 8px; align-items: flex-start; color: var(--color-error-ink); }
+.error-message[hidden] { display: none; }
+.error-message img { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+
+/* ── Select card (role=radio) ───────────────────────────── */
+.select-group { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.select {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  width: 100%; text-align: left;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  background: var(--color-fill-field);
+  border: 2px solid var(--color-border-interactive);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+.select-text { flex: 1; min-width: 0; }
+.select .radio { flex: none; width: 24px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.select .radio svg { display: block; }
+.select .radio .ring { fill: #fff; stroke: var(--color-border-interactive); stroke-width: 2; }
+.select .radio .dot { fill: var(--color-ink-primary); display: none; }
+
+.select:hover { border-color: var(--color-border-interactive-hover); }
+.select:focus-visible { outline: none; border-color: var(--color-border-focus); }
+.select:focus-visible .ring { stroke: var(--color-border-focus); }
+.select[aria-checked="true"] { background: var(--color-fill-selected); border-color: var(--color-border-selected); }
+.select[aria-checked="true"] .ring { stroke: var(--color-ink-primary); }
+.select[aria-checked="true"] .dot { display: block; }
+.select-group[data-invalid] .select { border-color: var(--color-error-ink); }
+
+/* ── Placeholder for steps not built yet ────────────────── */
+.todo { padding: var(--spacing-md); border: 2px dashed var(--color-hairline); border-radius: var(--radius-sm); color: var(--color-ink-secondary); }
+
+/* Inline message sits directly above the cards, 8 apart (Employment Type Selector) */
+.select-group-wrap { display: flex; flex-direction: column; gap: var(--spacing-xs); }
