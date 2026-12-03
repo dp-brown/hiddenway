@@ -174,10 +174,34 @@ button { font: inherit; color: inherit; }
 .select[aria-checked="true"] { background: var(--color-fill-selected); border-color: var(--color-border-selected); }
 .select[aria-checked="true"] .ring { stroke: var(--color-ink-primary); }
 .select[aria-checked="true"] .dot { display: block; }
-.select-group[data-invalid] .select { border-color: var(--color-error-ink); }
+.form-field[data-invalid] .select { border-color: var(--color-error-ink); }
 
 /* ── Placeholder for steps not built yet ────────────────── */
 .todo { padding: var(--spacing-md); border: 2px dashed var(--color-hairline); border-radius: var(--radius-sm); color: var(--color-ink-secondary); }
 
 /* Inline message sits directly above the cards, 8 apart (Employment Type Selector) */
-.select-group-wrap { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.select-group-wrap { gap: var(--spacing-xs); }
+
+/* ── Form Field and text input (_Text Input) ────────────── */
+.t-label { font-size: 14px; line-height: 1.5; font-weight: 700; color: var(--color-ink-primary); }
+.t-helper { font-size: 14px; line-height: 1.5; font-weight: 400; color: var(--color-ink-secondary); }
+.form-field { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.form-field[data-invalid] .t-helper { display: none; }   /* error replaces helper text */
+.field-stack { display: flex; flex-direction: column; gap: var(--spacing-md); padding: 17px 0; }
+
+.input {
+  display: flex; align-items: center; gap: var(--spacing-xs);
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  background: var(--color-fill-field);
+  border: 2px solid var(--color-border-interactive);
+  border-radius: var(--radius-xs);
+}
+.input:hover { border-color: var(--color-border-interactive-hover); }
+.input:focus-within { border-color: var(--color-border-focus); }
+.form-field[data-invalid] .input { border-color: var(--color-error-ink); }
+.input-adornment { font-size: 16px; line-height: 1; font-weight: 600; color: var(--color-ink-secondary); }
+.input input {
+  flex: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: transparent; outline: none;
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6; font-weight: 400; color: var(--color-ink-primary);
+}
+.input input::placeholder { color: var(--color-ink-secondary); opacity: 1; }

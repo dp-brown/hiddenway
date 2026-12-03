@@ -83,12 +83,12 @@
             <p class="t-body-trust">Some answers need fixing</p>
             <p class="t-body-regular">We need them to work out your tax.</p>
           </div>
-          <div class="select-group-wrap">
-            <div class="error-message t-message" id="earn-error" hidden>
+          <div class="select-group-wrap form-field" data-field="earningType">
+            <div class="error-message t-message" id="earningType-error" hidden>
               <img src="assets/icon-circle-alert.svg" width="20" height="20" alt="">
               <span>Choose employed or self-employed.</span>
             </div>
-            <div class="select-group" role="radiogroup" aria-labelledby="earn-title" data-field="earningType">
+            <div class="select-group" role="radiogroup" aria-labelledby="earn-title" data-control>
               <button type="button" class="select" role="radio" aria-checked="false" data-value="paye">
                 <span class="select-text t-value">I’m employed</span>
                 <span class="radio" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="11"/><circle class="dot" cx="12" cy="12" r="8"/></svg></span>
@@ -103,15 +103,90 @@
         </section>
       </div>
 
-      <!-- Step 2 of 5: Section / Income (next build step) -->
+      <!-- Step 2 of 5: Section / Income -->
       <div class="step" id="step-income" hidden>
         <hr class="divider">
-        <section class="scaffold" aria-labelledby="income-title">
+        <section class="scaffold" aria-labelledby="income-title" data-step="income">
           <div class="form-head">
             <p class="t-eyebrow">2 of 5</p>
-            <div class="question"><h2 id="income-title" class="t-h2" tabindex="-1">Your income</h2></div>
+            <div class="question">
+              <h2 id="income-title" class="t-h2" tabindex="-1">What do you earn in a year, before tax?</h2>
+              <p class="t-small">A rough figure is fine. If you’re close to £100,000, a closer figure gives a better result.</p>
+            </div>
           </div>
-          <p class="todo t-small">Step 2 is the next build step.</p>
+          <div class="error-block" role="alert" hidden>
+            <p class="t-body-trust">Some answers need fixing</p>
+            <p class="t-body-regular">We need them to work out your tax.</p>
+          </div>
+            <div class="form-field" data-field="salary">
+              <label class="t-label" for="salary">Yearly salary before tax, including bonus</label>
+              <div class="error-message t-message" id="salary-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+              <div class="input">
+                <span class="input-adornment" aria-hidden="true">£</span>
+                <input id="salary" name="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount">
+              </div>
+            </div>
+          <button type="button" class="btn btn-secondary" data-action="next">Next</button>
+        </section>
+      </div>
+
+      <!-- Step 3 of 5: Section / AdditionalIncome. Three fixed fields, always visible, all optional. -->
+      <div class="step" id="step-other" hidden>
+        <hr class="divider">
+        <section class="scaffold" aria-labelledby="other-title" data-step="other">
+          <div class="form-head">
+            <p class="t-eyebrow">3 of 5</p>
+            <div class="question">
+              <h2 id="other-title" class="t-h2" tabindex="-1">Any other income?</h2>
+              <p class="t-small">Dividends, savings interest, rental profit. Skip if it’s just your salary. You can always come back.</p>
+            </div>
+          </div>
+          <div class="error-block" role="alert" hidden>
+            <p class="t-body-trust">Some answers need fixing</p>
+            <p class="t-body-regular">We need them to work out your tax.</p>
+          </div>
+          <div class="field-stack">
+            <div class="form-field" data-field="dividends">
+              <label class="t-label" for="dividends">Dividends</label>
+              <div class="error-message t-message" id="dividends-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+              <div class="input">
+                <span class="input-adornment" aria-hidden="true">£</span>
+                <input id="dividends" name="dividends" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" aria-describedby="dividends-help">
+              </div>
+              <p class="t-helper" id="dividends-help">First £500 tax-free</p>
+            </div>
+            <div class="form-field" data-field="savings">
+              <label class="t-label" for="savings">Savings interest</label>
+              <div class="error-message t-message" id="savings-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+              <div class="input">
+                <span class="input-adornment" aria-hidden="true">£</span>
+                <input id="savings" name="savings" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" aria-describedby="savings-help">
+              </div>
+              <p class="t-helper" id="savings-help">Personal Savings Allowance applied automatically</p>
+            </div>
+            <div class="form-field" data-field="rental">
+              <label class="t-label" for="rental">Rental profit</label>
+              <div class="error-message t-message" id="rental-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+              <div class="input">
+                <span class="input-adornment" aria-hidden="true">£</span>
+                <input id="rental" name="rental" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" aria-describedby="rental-help">
+              </div>
+              <p class="t-helper" id="rental-help">After expenses</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary" data-action="next">Next</button>
+        </section>
+      </div>
+
+      <!-- Step 4 of 5: Section / Pension (next build step) -->
+      <div class="step" id="step-pension" hidden>
+        <hr class="divider">
+        <section class="scaffold" aria-labelledby="pension-title">
+          <div class="form-head">
+            <p class="t-eyebrow">4 of 5</p>
+            <div class="question"><h2 id="pension-title" class="t-h2" tabindex="-1">Pension contributions</h2></div>
+          </div>
+          <p class="todo t-small">Step 4 is the next build step.</p>
         </section>
       </div>
 
