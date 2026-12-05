@@ -308,3 +308,11 @@ button { font: inherit; color: inherit; }
 .warning-block a { color: inherit; font-weight: 700; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [data-employer-composition][hidden] { display: none; }
+
+/* ── Scroll position and motion ─────────────────────────── */
+/* The newest section lands 40px from the top of the screen. */
+.step .scaffold { scroll-margin-top: 40px; }
+/* Room below the newest section, so a short section can reach the top instead of stopping mid-screen. */
+.scroll-room { display: none; }
+body.has-steps .scroll-room { display: block; height: 80vh; height: 80dvh; }
+.contribution-card[hidden] { display: none; }

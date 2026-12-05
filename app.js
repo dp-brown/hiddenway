@@ -63,16 +63,104 @@
     return input.value;
   }
 
+  // ── Motion ────────────────────────────────────────────────
+  // Showing and hiding use the same height-and-fade, so reversing a change (fixing an error,
+  // unticking a row) is as gentle as making it (Global note: about 200ms).
+  const MOTION = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+  const motion = new WeakMap();   // el -> { anim, out, promise }
+
+  function stopMotion(el) {
+    const m = motion.get(el);
+    if (m) { m.anim.cancel(); motion.delete(el); }
+    el.style.overflow = '';
+  }
+
+  // The parent's flex gap also collapses with the element, so a negative top margin cancels it.
+  function gapOf(el) {
+    const ps = el.parentElement && getComputedStyle(el.parentElement);
+    if (!ps || !ps.display.includes('flex') || !ps.flexDirection.startsWith('column')) return 0;
+    return parseFloat(ps.rowGap) || 0;
+  }
+  function collapsedState(el) {
+    const cs = getComputedStyle(el);
+    return { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: `${(parseFloat(cs.marginTop) || 0) - gapOf(el)}px`, opacity: 0 };
+  }
+  function openState(el) {
+    const cs = getComputedStyle(el);
+    return { height: `${el.getBoundingClientRect().height}px`, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, opacity: 1 };
+  }
+
+  function runMotion(el, from, to, out) {
+    stopMotion(el);
+    el.style.overflow = 'hidden';
+    const anim = el.animate([from, to], { duration: MOTION.duration, easing: MOTION.easing, fill: 'forwards' });
+    const rec = { anim, out };
+    rec.promise = anim.finished.then(() => {
+      if (motion.get(el) !== rec) return false;
+      if (out) el.hidden = true;
+      motion.delete(el); el.style.overflow = ''; anim.cancel();
+      return true;
+    }, () => false);
+    motion.set(el, rec);
+    return rec.promise;
+  }
+
+  function showEl(el) {
+    const m = motion.get(el);
+    if (m && m.out) { stopMotion(el); return; }   // changed its mind mid-exit: stay visible
+    if (!el.hidden) return;
+    el.hidden = false;
+    if (!reduceMotion) runMotion(el, collapsedState(el), openState(el), false);
+  }
+
+  function hideEl(el) {
+    const m = motion.get(el);
+    if (m && m.out) return m.promise;
+    if (el.hidden) return Promise.resolve();
+    if (reduceMotion) { stopMotion(el); el.hidden = true; return Promise.resolve(); }
+    const from = openState(el), to = collapsedState(el);
+    return runMotion(el, from, to, true).then(() => undefined);
+  }
+
+  // A freshly rendered element grows in (a new contribution card).
+  function enterEl(el) {
+    if (reduceMotion || !el) return;
+    runMotion(el, collapsedState(el), openState(el), false);
+  }
+
+  // Re-rendered content changes height: ease the container from its old height to its new one.
+  function morph(el, mutate) {
+    if (reduceMotion) { mutate(); return; }
+    stopMotion(el);
+    const before = el.getBoundingClientRect().height;
+    mutate();
+    const after = el.getBoundingClientRect().height;
+    if (Math.abs(after - before) < 1) return;
+    el.style.overflow = 'hidden';
+    const anim = el.animate([{ height: `${before}px` }, { height: `${after}px` }], { duration: MOTION.duration, easing: MOTION.easing });
+    const rec = { anim, out: false };
+    rec.promise = anim.finished.then(() => { if (motion.get(el) === rec) { motion.delete(el); el.style.overflow = ''; } }, () => {});
+    motion.set(el, rec);
+  }
+
   // ── Reveal and scroll ─────────────────────────────────────
+  // The newest section lands near the top of the screen with a fixed offset (scroll-margin-top in CSS).
+  // The page keeps scroll room below it, so short sections can reach the top.
+  function scrollToSection(step) {
+    const target = step.querySelector('.scaffold') || step;
+    target.scrollIntoView({ behavior: scrollBehaviour(), block: 'start' });
+  }
+
   function reveal(stepId) {
     const step = document.getElementById(stepId);
     if (!step) return;
+    document.body.classList.add('has-steps');
     if (step.hidden) {
       step.hidden = false;
       step.classList.add('is-entering');
       step.addEventListener('animationend', () => step.classList.remove('is-entering'), { once: true });
     }
-    step.scrollIntoView({ behavior: scrollBehaviour(), block: 'start' });
+    scrollToSection(step);
     const heading = step.querySelector('h2');
     if (heading) heading.focus({ preventScroll: true });
   }
@@ -90,12 +178,12 @@
     const help = field.querySelector('.t-helper');
     if (message) {
       msg.querySelector('span').textContent = message;
-      msg.hidden = false;
+      showEl(msg);
       field.setAttribute('data-invalid', '');
       control.setAttribute('aria-invalid', 'true');
       control.setAttribute('aria-describedby', msg.id);
     } else {
-      msg.hidden = true;
+      hideEl(msg);
       field.removeAttribute('data-invalid');
       control.removeAttribute('aria-invalid');
       if (help) control.setAttribute('aria-describedby', help.id);
@@ -105,7 +193,7 @@
 
   function setBanner(section, show) {
     const banner = section.querySelector('.error-block');
-    if (banner) banner.hidden = !show;
+    if (banner) { if (show) showEl(banner); else hideEl(banner); }
   }
 
   function clearBannerIfFixed(section) {
@@ -116,11 +204,13 @@
   function focusFirstError(section) {
     const field = section.querySelector('[data-invalid]');
     if (!field) return;
-    field.scrollIntoView({ behavior: scrollBehaviour(), block: 'center' });
     const visible = el => el.offsetParent !== null;
     const candidates = Array.from(field.querySelectorAll('input, [role="radio"][tabindex="0"], [role="checkbox"]')).filter(visible);
     const target = candidates[0];
     if (target) target.focus({ preventScroll: true });
+    // The banner and messages are still growing, so wait for them before scrolling.
+    const scroll = () => field.scrollIntoView({ behavior: scrollBehaviour(), block: 'center' });
+    if (reduceMotion) scroll(); else setTimeout(scroll, MOTION.duration + 30);
   }
 
   // ── Select cards (role=radio inside a radiogroup) ─────────
@@ -258,7 +348,7 @@
       if (card.method === o.dataset.value) return;
       // Switching the method resets the amount, and the unit to the method's default.
       card.method = o.dataset.value; card.raw = ''; card.unit = defaultUnit(card.method);
-      renderCards(); onPensionChange();
+      morph(document.querySelector('[data-cards]'), renderCards); onPensionChange();
       const again = document.querySelector(`[data-card="${card.id}"] .type-options [data-value="${card.method}"]`);
       if (focus && again) again.focus();
       revalidatePensionIfShown();
@@ -288,21 +378,23 @@
     }
     el.querySelector('[data-action="delete-card"]').addEventListener('click', () => {
       const idx = P.cards.indexOf(card);
+      const siblings = Array.from(document.querySelectorAll('.contribution-card')).filter(c => c !== el);
       P.cards.splice(idx, 1);
-      // Deleting the last card unticks its row.
-      if (P.cards.length === 0) setRow('mine', false);
-      renderCards(); onPensionChange(); revalidatePensionIfShown();
-      const cards = document.querySelectorAll('.contribution-card');
-      const focusTo = cards[Math.min(idx, cards.length - 1)];
-      (focusTo ? focusTo.querySelector('[role="radio"][tabindex="0"]') : document.querySelector('[data-row="mine"]')).focus();
+      // Deleting the last card unticks its row, and the whole list closes with it.
+      const gone = P.cards.length === 0 ? setRow('mine', false) : hideEl(el);
+      onPensionChange(); revalidatePensionIfShown();
+      const focusTo = siblings[Math.min(idx, siblings.length - 1)];
+      (focusTo ? focusTo.querySelector('[role="radio"][tabindex="0"], [role="radio"]') : document.querySelector('[data-row="mine"]')).focus();
+      gone.then(() => renderCards());   // renumbers the labels once the card has gone
     });
   }
 
-  function addCard() {
+  function addCard(animate) {
     const methods = methodsFor();
     const only = methods.length === 1 ? methods[0].value : null;
     P.cards.push({ id: ++cardSeq, method: only, unit: defaultUnit(only), raw: '' });
     renderCards();
+    if (animate) { const all = document.querySelectorAll('.contribution-card'); enterEl(all[all.length - 1]); }
   }
 
   function renderEmployer() {
@@ -325,26 +417,39 @@
   function setRow(row, on) {
     const btn = document.querySelector(`[data-row="${row}"]`);
     btn.setAttribute('aria-checked', on ? 'true' : 'false');
-    if (row === 'mine') { P.mine = on; document.getElementById('mine-panel').hidden = !on; }
-    if (row === 'employer') { P.employerOn = on; document.getElementById('employer-panel').hidden = !on; }
-    if (row === 'none') { P.none = on; }
+    if (row === 'none') { P.none = on; return Promise.resolve(); }
+    if (row === 'mine') P.mine = on;
+    if (row === 'employer') P.employerOn = on;
+    const panel = document.getElementById(row === 'mine' ? 'mine-panel' : 'employer-panel');
+    if (on) { showEl(panel); return Promise.resolve(); }
+    return hideEl(panel);
+  }
+
+  // Closing a row empties it, but only once its panel has finished collapsing,
+  // so the content doesn't vanish halfway through the motion.
+  function closeMine() {
+    P.cards = [];
+    setRow('mine', false).then(() => { if (!P.mine) renderCards(); });
+  }
+  function closeEmployer() {
+    P.employer = { unit: 'pct', raw: '' };
+    setRow('employer', false).then(() => { if (!P.employerOn) renderEmployer(); });
   }
 
   function toggleRow(row) {
     const on = !(row === 'mine' ? P.mine : row === 'employer' ? P.employerOn : P.none);
     if (row === 'none' && on) {
       // Exclusive: clears and collapses the other rows.
-      setRow('mine', false); setRow('employer', false);
-      P.cards = []; P.employer = { unit: 'pct', raw: '' };
-      renderCards(); renderEmployer();
+      if (P.mine) closeMine();
+      if (P.employerOn) closeEmployer();
     } else if (on) {
       setRow('none', false);
     }
     if (row === 'mine') {
-      if (on && P.cards.length === 0) addCard();
-      if (!on) { P.cards = []; renderCards(); }
+      if (on && P.cards.length === 0) addCard(false);   // rendered while the panel is still closed
+      if (!on) closeMine();
     }
-    if (row === 'employer' && !on) { P.employer = { unit: 'pct', raw: '' }; renderEmployer(); }
+    if (row === 'employer' && !on) closeEmployer();
     setRow(row, on);
     onPensionChange();
     revalidatePensionIfShown();
@@ -368,7 +473,8 @@
   }
 
   function onPensionChange() {
-    document.querySelector('[data-warning-60k]').hidden = !(grossPensionTotal() > ANNUAL_ALLOWANCE);
+    const warning = document.querySelector('[data-warning-60k]');
+    if (grossPensionTotal() > ANNUAL_ALLOWANCE) showEl(warning); else hideEl(warning);
   }
 
   let pensionErrorsShown = false;
@@ -439,7 +545,7 @@
       btn.addEventListener('click', () => toggleRow(btn.dataset.row));
     });
     document.querySelector('[data-action="add-contribution"]').addEventListener('click', () => {
-      addCard();
+      addCard(true);
       const cards = document.querySelectorAll('.contribution-card');
       cards[cards.length - 1].querySelector('[role="radio"]').focus();
       revalidatePensionIfShown();
