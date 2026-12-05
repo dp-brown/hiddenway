@@ -319,10 +319,10 @@
       el.dataset.card = card.id;
       const methods = methodsFor();
       el.innerHTML = `
-        <div class="card-header">
+        ${methods.length === 1 ? '' : `<div class="card-header">
           <p class="t-mono-label" id="card-${card.id}-label">Contribution ${n}</p>
           <button type="button" class="link-button" data-action="delete-card" aria-label="Delete contribution ${n}">Delete</button>
-        </div>
+        </div>`}
         ${methods.length === 1 ? '' : `<div class="method-field form-field" data-card-method>
           <div class="error-message t-message" id="card-${card.id}-method-error" hidden>${ALERT}<span></span></div>
           <div class="type-options" role="radiogroup" aria-labelledby="card-${card.id}-label" data-control>
@@ -391,7 +391,8 @@
       input.addEventListener('blur', () => { if (card.unit === 'gbp') card.raw = tidyOnBlur(input); });
       input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pensionSection().querySelector('[data-action="next"]').click(); } });
     }
-    el.querySelector('[data-action="delete-card"]').addEventListener('click', () => {
+    const del = el.querySelector('[data-action="delete-card"]');   // absent for self-employed: untick the row instead
+    if (del) del.addEventListener('click', () => {
       const idx = P.cards.indexOf(card);
       const siblings = Array.from(document.querySelectorAll('.contribution-card')).filter(c => c !== el);
       P.cards.splice(idx, 1);
