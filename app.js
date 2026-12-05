@@ -352,8 +352,15 @@
     const pick = (o, focus) => {
       if (card.method === o.dataset.value) return;
       // Switching the method resets the amount, and the unit to the method's default.
+      const first = !card.method;
       card.method = o.dataset.value; card.raw = ''; card.unit = defaultUnit(card.method);
-      morph(document.querySelector('[data-cards]'), renderCards); onPensionChange();
+      if (first) {
+        // The amount field is new: let it grow in on its own (height and fade) rather than morphing the whole list.
+        stopMotion(document.querySelector('[data-cards]'));
+        renderCards();
+        enterEl(document.querySelector(`[data-card="${card.id}"] [data-card-amount]`));
+      } else morph(document.querySelector('[data-cards]'), renderCards);
+      onPensionChange();
       const again = document.querySelector(`[data-card="${card.id}"] .type-options [data-value="${card.method}"]`);
       if (focus && again) again.focus();
       revalidatePensionIfShown();
@@ -437,7 +444,7 @@
     setRow('mine', false).then(() => { if (!P.mine) renderCards(); });
   }
   function closeEmployer() {
-    P.employer = { unit: 'pct', raw: '' };
+    P.employer = { unit: 'pct', raw: '' }; P.employerArmed = false;
     setRow('employer', false).then(() => { if (!P.employerOn) renderEmployer(); });
   }
 
@@ -497,8 +504,14 @@
     return null;
   }
 
-  function validatePension() {
+  // Errors only show on a field once a Next tap has checked it ("armed"). A field that appears
+  // afterwards (a new row, card or amount) stays quiet until the next tap, even while other errors show.
+  function validatePension(arm) {
     let ok = true;
+    if (arm) {
+      P.cards.forEach(card => { card.armed = card.armed || {}; card.armed.method = true; if (card.method) card.armed.amount = true; });
+      if (P.employerOn) P.employerArmed = true;
+    }
     const anyChosen = P.mine || P.employerOn || P.none;
     setFieldError('pensionChoice', anyChosen ? null : MESSAGES.pensionNoneChosen);
     if (!anyChosen) ok = false;
@@ -511,13 +524,15 @@
       if (!card.method) mErr = MESSAGES.methodMissing;
       else if (seen.has(card.method)) mErr = MESSAGES.methodDuplicate;
       if (card.method) seen.add(card.method);
-      setFieldError(methodField, mErr);
-      methodField.classList.toggle('is-duplicate', mErr === MESSAGES.methodDuplicate);
-      el.querySelectorAll('.type-options .type-option').forEach(o => o.classList.toggle('is-error', mErr === MESSAGES.methodDuplicate && o.dataset.value === card.method));
+      const armed = card.armed || {};
+      const shownM = armed.method ? mErr : null;
+      setFieldError(methodField, shownM);
+      methodField.classList.toggle('is-duplicate', shownM === MESSAGES.methodDuplicate);
+      el.querySelectorAll('.type-options .type-option').forEach(o => o.classList.toggle('is-error', shownM === MESSAGES.methodDuplicate && o.dataset.value === card.method));
       if (mErr) ok = false;
       if (card.method) {
         const aErr = pctOrAmountError(card.raw, card.unit, MESSAGES.amountMissing);
-        setFieldError(el.querySelector('[data-card-amount]'), aErr);
+        setFieldError(el.querySelector('[data-card-amount]'), armed.amount ? aErr : null);
         if (aErr) ok = false;
       }
     });
@@ -526,7 +541,7 @@
       const eErr = pctOrAmountError(P.employer.raw, P.employer.unit,
         P.employer.unit === 'pct' ? MESSAGES.employerMissingPct : MESSAGES.employerMissingGbp);
       // The engine's employer cap is enforced here too; the message stays the plain one (decided 3 Dec).
-      setFieldError('employer', eErr === MESSAGES.percentOver100 ? MESSAGES.employerMissingPct : eErr);
+      setFieldError('employer', !P.employerArmed ? null : eErr === MESSAGES.percentOver100 ? MESSAGES.employerMissingPct : eErr);
       if (eErr) ok = false;
     } else {
       setFieldError('employer', null);
@@ -592,7 +607,7 @@
     },
     pension() {
       pensionErrorsShown = true;
-      return validatePension();
+      return validatePension(true);
     },
   };
 
