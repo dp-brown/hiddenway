@@ -105,7 +105,9 @@ button { font: inherit; color: inherit; }
 .scaffold { display: flex; flex-direction: column; gap: var(--spacing-sm); align-items: flex-start; }
 .scaffold > * { width: 100%; }
 .scaffold > .btn { width: auto; }
-.scaffold--scope { gap: var(--spacing-md); }
+.scaffold--scope { gap: var(--spacing-md); padding-bottom: var(--spacing-2xl); transition: padding-bottom 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+body.has-steps .scaffold--scope { padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .scaffold--scope { transition: none; } }
 .form-head { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .question { display: flex; flex-direction: column; gap: var(--spacing-xxs); }
 .question h2:focus { outline: none; }

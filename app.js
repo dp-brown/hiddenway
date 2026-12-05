@@ -66,12 +66,12 @@
   // ── Motion ────────────────────────────────────────────────
   // Showing and hiding use the same height-and-fade, so reversing a change (fixing an error,
   // unticking a row) is as gentle as making it (Global note: about 200ms).
-  const MOTION = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+  const MOTION = { duration: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fadeIn: 'cubic-bezier(0.5, 0, 1, 1)', fadeOut: 'cubic-bezier(0, 0, 0.5, 1)' };
   const motion = new WeakMap();   // el -> { anim, out, promise }
 
   function stopMotion(el) {
     const m = motion.get(el);
-    if (m) { m.anim.cancel(); motion.delete(el); }
+    if (m) { m.anim.cancel(); if (m.fade) m.fade.cancel(); motion.delete(el); }
     el.style.overflow = '';
   }
 
@@ -93,12 +93,17 @@
   function runMotion(el, from, to, out) {
     stopMotion(el);
     el.style.overflow = 'hidden';
-    const anim = el.animate([from, to], { duration: MOTION.duration, easing: MOTION.easing, fill: 'forwards' });
-    const rec = { anim, out };
+    // Height, padding and margin ease in-out; opacity lags behind (ease-in on the way in, ease-out on the way out),
+    // so content at the bottom of a panel fades up as it is uncovered rather than appearing at the end.
+    const { opacity: fromOpacity, ...fromBox } = from;
+    const { opacity: toOpacity, ...toBox } = to;
+    const anim = el.animate([fromBox, toBox], { duration: MOTION.duration, easing: MOTION.easing, fill: 'forwards' });
+    const fade = el.animate([{ opacity: fromOpacity }, { opacity: toOpacity }], { duration: MOTION.duration, easing: out ? MOTION.fadeOut : MOTION.fadeIn, fill: 'forwards' });
+    const rec = { anim, fade, out };
     rec.promise = anim.finished.then(() => {
       if (motion.get(el) !== rec) return false;
       if (out) el.hidden = true;
-      motion.delete(el); el.style.overflow = ''; anim.cancel();
+      motion.delete(el); el.style.overflow = ''; anim.cancel(); fade.cancel();
       return true;
     }, () => false);
     motion.set(el, rec);
