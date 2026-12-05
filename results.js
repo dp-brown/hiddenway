@@ -113,7 +113,7 @@
     }
     html += `<div class="b-rows">${row('Left in your pocket this year', money(col.leftInPocket), ['After what you paid in, and what you claim back'], true)}</div>`;
     if (which === 'after' && a.topUp) {
-      html += `<p class="b-note">This assumes you pay the ${money(a.topUp.net)} yourself, as a one-off. Paying through salary sacrifice is usually better as it saves National Insurance too.</p>`;
+      html += `<p class="b-note">This assumes you pay the ${money(a.topUp.net)} yourself, as a one-off. If your employer offers salary sacrifice, paying that way also saves National Insurance.</p>`;
     }
     return html;
   }
