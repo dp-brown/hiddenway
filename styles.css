@@ -171,7 +171,7 @@ body.has-steps .scaffold--scope { padding-bottom: 0; }
 .select .radio .dot { fill: var(--color-ink-primary); display: none; }
 
 .select:hover { border-color: var(--color-border-interactive-hover); }
-.select:focus-visible { outline: none; border-color: var(--color-border-focus); }
+.select:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-color: var(--color-border-focus); }
 .select:focus-visible .ring { stroke: var(--color-border-focus); }
 .select[aria-checked="true"] { background: var(--color-fill-selected); border-color: var(--color-border-selected); }
 .select[aria-checked="true"] .ring { stroke: var(--color-ink-primary); }
@@ -204,6 +204,7 @@ body.has-steps .scaffold--scope { padding-bottom: 0; }
 }
 .input:hover { border-color: var(--color-border-interactive-hover); }
 .input:focus-within { border-color: var(--color-border-focus); }
+.input:has(input:focus-visible) { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .form-field[data-invalid] .input { border-color: var(--color-error-ink); }
 .input-adornment { font-size: 16px; line-height: 1; font-weight: 600; color: var(--color-ink-secondary); }
 .input input {
@@ -236,7 +237,7 @@ body.has-steps .scaffold--scope { padding-bottom: 0; }
 .type-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .type-option-text .desc { font-size: 14px; line-height: 24px; color: var(--color-ink-secondary); }
 .type-option:hover { border-color: var(--color-border-interactive-hover); }
-.type-option:focus-visible { outline: none; border-color: var(--color-border-focus); box-shadow: 0 0 0 0.5px var(--color-border-focus); }
+.type-option:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-color: var(--color-border-focus); box-shadow: 0 0 0 0.5px var(--color-border-focus); }
 .type-option[aria-checked="true"] { background: var(--color-fill-selected); border: 2px solid var(--color-border-selected); padding: calc(var(--spacing-2xs) - 0.5px) calc(var(--spacing-sm) - 0.5px); }
 .type-option.is-error, .form-field[data-invalid] > .row-group > .type-option, .form-field[data-invalid] > .row-group > .composition > .type-option, .form-field[data-invalid]:not(.is-duplicate) > .type-options > .type-option { border-color: var(--color-error-ink); }
 .type-option[aria-checked="true"].is-error { border-color: var(--color-error-ink); }
@@ -260,7 +261,7 @@ body.has-steps .scaffold--scope { padding-bottom: 0; }
 .cards { display: flex; flex-direction: column; gap: var(--spacing-lg); }
 .contribution-card { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .card-header { display: flex; align-items: center; justify-content: space-between; height: 24px; }
-.link-button { background: none; border: 0; padding: 0; cursor: pointer; font-size: 14px; line-height: 24px; font-weight: 700; color: var(--color-ink-primary); }
+.link-button { background: none; border: 0; padding: 10px 8px; margin: -10px -8px;   /* 44px tap target, same layout */ cursor: pointer; font-size: 14px; line-height: 24px; font-weight: 700; color: var(--color-ink-primary); }
 .link-button:hover { text-decoration: underline; }
 .link-button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .type-options { display: flex; flex-direction: column; gap: var(--spacing-xs); }

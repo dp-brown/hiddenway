@@ -276,8 +276,9 @@
               <div class="error-message t-message" id="giftAid-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
               <div class="input">
                 <span class="input-adornment" aria-hidden="true">£</span>
-                <input id="giftAid" name="giftAid" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount">
+                <input id="giftAid" name="giftAid" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" aria-describedby="giftAid-help">
               </div>
+              <p class="t-helper" id="giftAid-help">Enter what you paid, not the charity’s top-up.</p>
             </div>
           </div>
           <button type="button" class="btn btn-primary" data-action="results">See my results</button>

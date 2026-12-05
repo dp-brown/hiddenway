@@ -298,9 +298,9 @@
 
   function amountFieldHTML(id, unit, showToggle, labelledBy) {
     const toggle = showToggle ? `
-      <div class="tab-switch" role="radiogroup" aria-label="Unit">
-        <button type="button" class="tab" role="radio" aria-checked="${unit === 'gbp'}" data-unit="gbp"><span>£</span></button>
-        <button type="button" class="tab" role="radio" aria-checked="${unit === 'pct'}" data-unit="pct"><span>%</span></button>
+      <div class="tab-switch" role="radiogroup" aria-label="Amount type">
+        <button type="button" class="tab" role="radio" aria-checked="${unit === 'gbp'}" tabindex="${unit === 'gbp' ? 0 : -1}" aria-label="Pounds" data-unit="gbp"><span>£</span></button>
+        <button type="button" class="tab" role="radio" aria-checked="${unit === 'pct'}" tabindex="${unit === 'pct' ? 0 : -1}" aria-label="Percentage of salary" data-unit="pct"><span>%</span></button>
       </div>` : '';
     const adornL = unit === 'gbp' ? '<span class="input-adornment" aria-hidden="true">£</span>' : '';
     const adornR = unit === 'pct' ? '<span class="input-adornment" aria-hidden="true">%</span>' : '';
@@ -652,6 +652,15 @@
   ['dividends', 'savings', 'rental'].forEach(name => initAmountField(name, { required: false }));
 
   initPension();
+
+  // The £ / % switch is a radio group: one tab stop, arrow keys move between the two.
+  document.addEventListener('keydown', e => {
+    const tab = e.target.closest && e.target.closest('.tab-switch .tab');
+    if (!tab || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const other = Array.from(tab.parentElement.querySelectorAll('.tab')).find(t => t !== tab);
+    other.click();
+  });
 
   // Charity: Yes shows the amount field (grows in), No hides it. Errors only after a tap on See my results.
   const charitySection = () => document.querySelector('[data-step="charity"]');
