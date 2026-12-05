@@ -155,7 +155,7 @@
   // The newest section lands near the top of the screen with a fixed offset (scroll-margin-top in CSS).
   // The page keeps scroll room below it, so short sections can reach the top.
   function scrollToSection(step) {
-    const target = step.querySelector('.scaffold') || step;
+    const target = step.querySelector('.scaffold, .results') || step;
     target.scrollIntoView({ behavior: scrollBehaviour(), block: 'start' });
   }
 
@@ -725,10 +725,18 @@
       if (!ok && !firstBad) firstBad = section;
     });
     if (firstBad) { focusFirstError(firstBad); return; }
-    window.HiddenWayApp.view = window.HiddenWay.toView(engineInput());
-    reveal('step-results');
+    window.HiddenWayApp.renderResults();
   });
 
+  // Results are only valid for the answers they were built from. Any later change takes them away until
+  // the next tap on See my results.
+  ['input', 'click'].forEach(type => document.addEventListener(type, e => {
+    if (!e.target.closest || !e.target.closest('[data-step]') || e.target.closest('[data-results]')) return;
+    if (e.target.closest('[data-action="results"], [data-action="next"]')) return;
+    if (type === 'click' && !e.target.closest('button, [role="radio"], [role="checkbox"]')) return;
+    if (window.HiddenWayApp.clearResults) window.HiddenWayApp.clearResults();
+  }));
+
   // Exposed for the build and for checks in the console. Not part of the UI.
-  window.HiddenWayApp = { state, parseAmount, engineInput };
+  window.HiddenWayApp = { state, parseAmount, engineInput, ui: { reveal, showEl, hideEl } };
 })();

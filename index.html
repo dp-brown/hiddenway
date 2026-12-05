@@ -285,12 +285,16 @@
         </section>
       </div>
 
-      <!-- Results: next build step. Reached once every section checks out. -->
+      <!-- Results. Reached once every section checks out; rebuilt from the engine each time. -->
       <div class="step" id="step-results" hidden>
         <hr class="divider">
-        <section class="scaffold" aria-labelledby="results-title">
-          <h2 id="results-title" class="t-h2" tabindex="-1">Your results</h2>
-          <p class="todo t-small">Results are the next build step.</p>
+        <section class="results" aria-labelledby="results-title" data-results>
+          <header class="results-head">
+            <h2 id="results-title" class="t-h1" tabindex="-1">Your results</h2>
+            <p class="t-small">Illustrative only. Not financial advice.</p>
+          </header>
+          <div class="results-summary" data-results-summary></div>
+          <div class="breakdown-wrap" data-breakdown-wrap></div>
         </section>
       </div>
 
@@ -301,5 +305,6 @@
 
 <script src="hiddenway-engine.js"></script>
 <script src="app.js"></script>
+  <script src="results.js"></script>
 </body>
 </html>
