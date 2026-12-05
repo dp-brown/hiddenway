@@ -405,9 +405,8 @@
   }
 
   function addCard(animate) {
-    const methods = methodsFor();
-    const only = methods.length === 1 ? methods[0].value : null;
-    P.cards.push({ id: ++cardSeq, method: only, unit: defaultUnit(only), raw: '' });
+    // Nothing is pre-selected, even when there is only one method (self-employed).
+    P.cards.push({ id: ++cardSeq, method: null, unit: defaultUnit(null), raw: '' });
     renderCards();
     if (animate) { const all = document.querySelectorAll('.contribution-card'); enterEl(all[all.length - 1]); }
   }
@@ -581,7 +580,7 @@
     document.querySelector('[data-employer-composition]').hidden = state.earningType === 'self';
     if (state.earningType === 'self') {
       if (P.employerOn) toggleRow('employer');
-      P.cards.forEach(c => { if (c.method !== 'relief_at_source') { c.method = 'relief_at_source'; c.unit = 'gbp'; c.raw = ''; } });
+      P.cards.forEach(c => { if (c.method && c.method !== 'relief_at_source') { c.method = null; c.unit = defaultUnit(null); c.raw = ''; } });
     }
     renderCards(); onPensionChange();
   }
