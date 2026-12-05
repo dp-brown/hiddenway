@@ -323,7 +323,7 @@
           <p class="t-mono-label" id="card-${card.id}-label">Contribution ${n}</p>
           <button type="button" class="link-button" data-action="delete-card" aria-label="Delete contribution ${n}">Delete</button>
         </div>
-        <div class="method-field form-field" data-card-method>
+        ${methods.length === 1 ? '' : `<div class="method-field form-field" data-card-method>
           <div class="error-message t-message" id="card-${card.id}-method-error" hidden>${ALERT}<span></span></div>
           <div class="type-options" role="radiogroup" aria-labelledby="card-${card.id}-label" data-control>
             ${methods.map(m => `
@@ -331,7 +331,7 @@
                 <span class="type-option-text"><span class="t-value">${m.title}</span><span class="desc">${m.desc}</span></span>${RADIO}
               </button>`).join('')}
           </div>
-        </div>
+        </div>`}
         <div class="amount-block form-field" data-card-amount ${card.method ? '' : 'hidden'}>
           ${card.method === 'relief_at_source' ? `
           <div class="net-label" id="card-${card.id}-amount-label">
@@ -405,8 +405,9 @@
   }
 
   function addCard(animate) {
-    // Nothing is pre-selected, even when there is only one method (self-employed).
-    P.cards.push({ id: ++cardSeq, method: null, unit: defaultUnit(null), raw: '' });
+    // With one method only (self-employed) there is nothing to choose: the card is just the amount field.
+    const only = methodsFor().length === 1 ? methodsFor()[0].value : null;
+    P.cards.push({ id: ++cardSeq, method: only, unit: defaultUnit(only), raw: '' });
     renderCards();
     if (animate) { const all = document.querySelectorAll('.contribution-card'); enterEl(all[all.length - 1]); }
   }
@@ -521,16 +522,18 @@
     const seen = new Set();
     P.cards.forEach(card => {
       const el = document.querySelector(`[data-card="${card.id}"]`);
-      const methodField = el.querySelector('[data-card-method]');
+      const methodField = el.querySelector('[data-card-method]');   // absent when there is only one method
       let mErr = null;
       if (!card.method) mErr = MESSAGES.methodMissing;
       else if (seen.has(card.method)) mErr = MESSAGES.methodDuplicate;
       if (card.method) seen.add(card.method);
       const armed = card.armed || {};
-      const shownM = armed.method ? mErr : null;
-      setFieldError(methodField, shownM);
-      methodField.classList.toggle('is-duplicate', shownM === MESSAGES.methodDuplicate);
-      el.querySelectorAll('.type-options .type-option').forEach(o => o.classList.toggle('is-error', shownM === MESSAGES.methodDuplicate && o.dataset.value === card.method));
+      if (methodField) {
+        const shownM = armed.method ? mErr : null;
+        setFieldError(methodField, shownM);
+        methodField.classList.toggle('is-duplicate', shownM === MESSAGES.methodDuplicate);
+        el.querySelectorAll('.type-options .type-option').forEach(o => o.classList.toggle('is-error', shownM === MESSAGES.methodDuplicate && o.dataset.value === card.method));
+      }
       if (mErr) ok = false;
       if (card.method) {
         const aErr = pctOrAmountError(card.raw, card.unit, MESSAGES.amountMissing);
@@ -580,8 +583,10 @@
     document.querySelector('[data-employer-composition]').hidden = state.earningType === 'self';
     if (state.earningType === 'self') {
       if (P.employerOn) toggleRow('employer');
-      P.cards.forEach(c => { if (c.method && c.method !== 'relief_at_source') { c.method = null; c.unit = defaultUnit(null); c.raw = ''; } });
+      P.cards.forEach(c => { if (c.method !== 'relief_at_source') { c.method = 'relief_at_source'; c.unit = 'gbp'; c.raw = ''; } });
     }
+    // One method only: nothing to add a second contribution of.
+    document.querySelector('[data-action="add-contribution"]').hidden = state.earningType === 'self';
     renderCards(); onPensionChange();
   }
 

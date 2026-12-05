@@ -257,6 +257,7 @@ body.has-steps .scaffold--scope { padding-bottom: 0; }
 /* Contribution list and cards */
 .contribution-list { display: flex; flex-direction: column; gap: var(--spacing-lg); padding-bottom: var(--spacing-lg); }
 .contribution-list[hidden], .employer-panel[hidden] { display: none; }
+.add-action[hidden] { display: none; }
 .cards { display: flex; flex-direction: column; gap: var(--spacing-lg); }
 .contribution-card { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .card-header { display: flex; align-items: center; justify-content: space-between; height: 24px; }
