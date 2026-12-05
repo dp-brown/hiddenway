@@ -68,7 +68,6 @@
 
     const div = col.taxDetail.dividends, sav = col.taxDetail.savings;
     const incomeTaxRow = col.incomeTax - div - sav;     // so the tax rows add up to the total
-    const rate = (tax, base) => `Rate ${(base > 0 ? tax / base * 100 : 0).toFixed(2)}%`;
 
     const youPay = col.paid.sacrifice + col.paid.netPay + col.paid.reliefAtSource + col.paid.topUp;
     const provider = col.relief.addedToPot;
@@ -92,8 +91,8 @@
     html += row('Personal allowance', money(col.personalAllowance), [paSub]);
     html += row('Income tax', money(incomeTaxRow), ctx.rental > 0 ? ['Includes tax on your rental profit'] : []);
     html += row('National Insurance', money(col.ni));
-    if (ctx.dividends > 0) html += row('Dividend tax', money(div), [rate(div, ctx.dividends)]);
-    if (ctx.savings > 0) html += row('Savings tax', money(sav), [rate(sav, ctx.savings)]);
+    if (ctx.dividends > 0) html += row('Dividend tax', money(div));
+    if (ctx.savings > 0) html += row('Savings tax', money(sav));
     html += row('Income after tax and NI', money(col.incomeAfterTaxAndNI), [`${money(col.incomeAfterTaxAndNIMonthly)}/month`]);
     if (intoPension > 0) {
       const subs = [`You pay in ${money(youPay)}`];
