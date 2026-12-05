@@ -183,6 +183,10 @@ body.has-steps .scaffold--scope { padding-bottom: 0; }
 
 /* Inline message sits directly above the cards, 8 apart (Employment Type Selector) */
 .select-group-wrap { gap: var(--spacing-xs); }
+/* SelectYesNo: Yes reveals the donation amount, 24px below the options (8px gap + 16px top padding) */
+.yes-no { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.donation-amount { padding-top: var(--spacing-sm); }
+.donation-amount[hidden] { display: none; }
 
 /* ── Form Field and text input (_Text Input) ────────────── */
 .t-label { font-size: 14px; line-height: 1.5; font-weight: 700; color: var(--color-ink-primary); }

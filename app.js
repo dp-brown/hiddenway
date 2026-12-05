@@ -11,6 +11,7 @@
     dividends: 0,
     savings: 0,
     rental: 0,
+    giftAid: { choice: null, amount: 0 },   // choice: 'yes' | 'no'; amount is what the person paid, net
     pension: {
       mine: false,          // "My contributions" ticked
       employerOn: false,    // "My employer's contributions" ticked
@@ -25,6 +26,8 @@
     salaryMissing: 'Enter your annual income.',
     notANumber: 'Enter an amount as a number, like 500.',
     salaryNotANumber: 'Enter your salary as a number.',
+    giftAidChoice: 'Choose Yes or No.',
+    giftAidMissing: 'Enter how much you donate with Gift Aid.',
     pensionNoneChosen: 'Choose how you pay into a pension, or choose I don’t pay into a pension.',
     methodMissing: 'Choose how you pay this in.',
     methodDuplicate: 'You’ve already added this method. Choose a different one, or change the first.',
@@ -556,7 +559,7 @@
     return {
       earningType: state.earningType, salary: state.salary || 0,
       dividends: state.dividends, savings: state.savings, rental: state.rental,
-      contributions, employer, giftAid: 0,
+      contributions, employer, giftAid: state.giftAid.choice === 'yes' ? state.giftAid.amount : 0,
     };
   }
 
@@ -609,7 +612,29 @@
       pensionErrorsShown = true;
       return validatePension(true);
     },
+    charity() {
+      let ok = true;
+      const choiceErr = state.giftAid.choice === null ? MESSAGES.giftAidChoice : null;
+      setFieldError('giftAidChoice', choiceErr);
+      if (choiceErr) ok = false;
+      if (state.giftAid.choice === 'yes') {
+        const err = donationError();
+        setFieldError('giftAid', err);
+        if (err) ok = false; else state.giftAid.amount = readAmount('giftAid');
+      } else {
+        state.giftAid.amount = 0;
+      }
+      return ok;
+    },
   };
+
+  // Gift Aid amount: Yes needs a real amount above zero.
+  function donationError() {
+    const n = parseAmount(fieldEl('giftAid').querySelector('input').value);
+    if (n === null || n === 0) return MESSAGES.giftAidMissing;
+    if (Number.isNaN(n)) return MESSAGES.notANumber;
+    return null;
+  }
 
   const nextStep = { earn: 'step-income', income: 'step-other', other: 'step-pension', pension: 'step-charity' };
   const beforeReveal = { 'step-pension': preparePension };
@@ -628,12 +653,34 @@
 
   initPension();
 
+  // Charity: Yes shows the amount field (grows in), No hides it. Errors only after a tap on See my results.
+  const charitySection = () => document.querySelector('[data-step="charity"]');
+  initSelectGroup(document.querySelector('[data-field="giftAidChoice"] [role="radiogroup"]'), value => {
+    state.giftAid.choice = value;
+    setFieldError('giftAidChoice', null);
+    const amount = document.getElementById('donation-amount');
+    if (value === 'yes') showEl(amount);
+    else {
+      hideEl(amount).then(() => { if (state.giftAid.choice !== 'yes') { amount.querySelector('input').value = ''; setFieldError('giftAid', null); } });
+      state.giftAid.amount = 0;
+    }
+    clearBannerIfFixed(charitySection());
+  });
+  (function () {
+    const field = fieldEl('giftAid'), input = field.querySelector('input');
+    input.addEventListener('input', () => {
+      if (!field.hasAttribute('data-invalid')) return;
+      if (donationError() === null) { setFieldError('giftAid', null); clearBannerIfFixed(charitySection()); }
+    });
+    input.addEventListener('blur', () => tidyOnBlur(input));
+  })();
+
   // Enter in a text field acts as Next for its section.
   document.querySelectorAll('[data-step] input').forEach(input => {
     input.addEventListener('keydown', e => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
-      input.closest('[data-step]').querySelector('[data-action="next"]').click();
+      input.closest('[data-step]').querySelector('[data-action="next"], [data-action="results"]').click();
     });
   });
 
@@ -650,6 +697,22 @@
       if (beforeReveal[nextStep[key]]) beforeReveal[nextStep[key]]();
       reveal(nextStep[key]);
     });
+  });
+
+  // See my results checks every section, not just this one. The first section with a problem gets the banner and focus.
+  document.querySelector('[data-action="results"]').addEventListener('click', () => {
+    const order = ['earn', 'income', 'other', 'pension', 'charity'];
+    let firstBad = null;
+    order.forEach(key => {
+      const section = document.querySelector(`[data-step="${key}"]`);
+      if (section.closest('.step').hidden) return;
+      const ok = validators[key]();
+      setBanner(section, !ok);
+      if (!ok && !firstBad) firstBad = section;
+    });
+    if (firstBad) { focusFirstError(firstBad); return; }
+    window.HiddenWayApp.view = window.HiddenWay.toView(engineInput());
+    reveal('step-results');
   });
 
   // Exposed for the build and for checks in the console. Not part of the UI.

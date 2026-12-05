@@ -239,15 +239,57 @@
         </section>
       </div>
 
-      <!-- Step 5 of 5: Section / Charity (next build step) -->
+      <!-- Step 5 of 5: Section / Charity. Yes or No; Yes shows the Gift Aid amount (what the person paid, net). -->
       <div class="step" id="step-charity" hidden>
         <hr class="divider">
-        <section class="scaffold" aria-labelledby="charity-title">
+        <section class="scaffold" aria-labelledby="charity-title" data-step="charity">
           <div class="form-head">
             <p class="t-eyebrow">5 of 5</p>
-            <div class="question"><h2 id="charity-title" class="t-h2" tabindex="-1">Charitable donations</h2></div>
+            <div class="question">
+              <h2 id="charity-title" class="t-h2" tabindex="-1">Do you make charitable donations?</h2>
+              <p class="t-small">Gift Aid donations lower the income figure that decides your tax-free allowance, as pension payments do.</p>
+            </div>
           </div>
-          <p class="todo t-small">Step 5 is the next build step.</p>
+          <div class="error-block" role="alert" hidden>
+            <p class="t-body-trust">Some answers need fixing</p>
+            <p class="t-body-regular">We need them to work out your tax.</p>
+          </div>
+          <div class="yes-no">
+            <div class="select-group-wrap form-field" data-field="giftAidChoice">
+              <div class="error-message t-message" id="giftAidChoice-error" hidden>
+                <img src="assets/icon-circle-alert.svg" width="20" height="20" alt="">
+                <span>Choose Yes or No.</span>
+              </div>
+              <div class="select-group" role="radiogroup" aria-labelledby="charity-title" data-control>
+                <button type="button" class="select" role="radio" aria-checked="false" data-value="yes">
+                  <span class="select-text t-value">Yes</span>
+                  <span class="radio" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="11"/><circle class="dot" cx="12" cy="12" r="8"/></svg></span>
+                </button>
+                <button type="button" class="select" role="radio" aria-checked="false" data-value="no">
+                  <span class="select-text t-value">No</span>
+                  <span class="radio" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="11"/><circle class="dot" cx="12" cy="12" r="8"/></svg></span>
+                </button>
+              </div>
+            </div>
+            <div class="donation-amount form-field" data-field="giftAid" id="donation-amount" hidden>
+              <label class="t-label" for="giftAid">What you gave with Gift Aid this tax year</label>
+              <div class="error-message t-message" id="giftAid-error" hidden><img src="assets/icon-circle-alert.svg" width="20" height="20" alt=""><span></span></div>
+              <div class="input">
+                <span class="input-adornment" aria-hidden="true">£</span>
+                <input id="giftAid" name="giftAid" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount">
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="results">See my results</button>
+        </section>
+      </div>
+
+      <!-- Results: next build step. Reached once every section checks out. -->
+      <div class="step" id="step-results" hidden>
+        <hr class="divider">
+        <section class="scaffold" aria-labelledby="results-title">
+          <h2 id="results-title" class="t-h2" tabindex="-1">Your results</h2>
+          <p class="todo t-small">Results are the next build step.</p>
         </section>
       </div>
 
