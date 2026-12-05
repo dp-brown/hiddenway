@@ -39,6 +39,9 @@
     'Already-escaped donations only': ['How you got clear', `Your income was over ${T100}, which starts eating into your tax-free personal allowance. Your charitable donations have brought your income down, and your full tax-free allowance with it.`],
   };
 
+  const NEAR = `You’re close to that. Above ${T100} your personal allowance starts to reduce.`;
+  const EARNINGS_WARNING = ['You’re paying in more than you earn', 'Tax relief is only given on pension payments up to your earnings, or £3,600 if that is higher. The figures below assume you get relief on the full amount.'];
+
   const LIMIT_LINE = 'This is all your yearly pension limit has room for.';
   const LIMIT_LINE_ZERO = 'Your payments are already saving you tax. We haven’t worked out anything further.';
 
@@ -130,15 +133,22 @@
     // Headline, why, how it works
     const h = headline(view);
     const [whyTitle, whyText] = WHY[view.variants.whyBody];
+    const near = view.variants.whyBody === 'A' && view.why && view.why.proximity ? NEAR : null;
+    const earningsWarn = (view.warnings || []).includes('contributionsExceedRelevantEarnings');
     let html = `
       <div class="headline-block">
         <p class="t-h2">${h.text}</p>
         ${h.limit ? `<p class="t-body">${h.limit}</p>` : ''}
       </div>
+      ${earningsWarn ? `<div class="warning-block" role="status">
+        <p class="t-body-trust">${EARNINGS_WARNING[0]}</p>
+        <p class="t-body-regular">${EARNINGS_WARNING[1]}</p>
+      </div>` : ''}
       <div class="result-blocks">
         <div class="result-block">
           <h3 class="t-emphasis">${whyTitle}</h3>
           <p class="t-body">${whyText}</p>
+          ${near ? `<p class="t-body">${near}</p>` : ''}
         </div>`;
     if (view.howItWorks) {
       const hw = view.howItWorks;
