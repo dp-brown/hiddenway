@@ -216,7 +216,6 @@ button { font: inherit; color: inherit; }
 
 .contributions { gap: var(--spacing-xs); }
 .row-group { display: flex; flex-direction: column; gap: var(--spacing-xs); }
-.row-group > .composition { padding-bottom: var(--spacing-xl); }
 .composition { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 
 /* TypeOption: selectable row, Indicator=Radio or Checkbox */
@@ -250,7 +249,7 @@ button { font: inherit; color: inherit; }
 .type-option[aria-checked="true"] .checkbox .tick { display: block; }
 
 /* Contribution list and cards */
-.contribution-list { display: flex; flex-direction: column; gap: var(--spacing-lg); padding-bottom: 0; }
+.contribution-list { display: flex; flex-direction: column; gap: var(--spacing-lg); padding-bottom: var(--spacing-lg); }
 .contribution-list[hidden], .employer-panel[hidden] { display: none; }
 .cards { display: flex; flex-direction: column; gap: var(--spacing-lg); }
 .contribution-card { display: flex; flex-direction: column; gap: var(--spacing-sm); }
@@ -297,7 +296,7 @@ button { font: inherit; color: inherit; }
 .form-field[data-invalid] .amount-field input::placeholder { color: var(--color-error-ink); }
 
 .amount-card { gap: var(--spacing-xs); }
-.employer-panel { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.employer-panel { display: flex; flex-direction: column; gap: var(--spacing-xs); padding-bottom: var(--spacing-lg); }
 
 /* WarningBlock Type=Warning: advisory, never blocks */
 .warning-block {
