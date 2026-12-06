@@ -53,3 +53,11 @@ test('the engine does not cap relief at relevant earnings (the warning copy depe
   assert.equal(Math.round(a.before.relief.addedToPot), 10000);
   assert.equal(Math.round(small.before.relief.addedToPot), 1000);
 });
+
+test('over the annual allowance: only strictly above £60,000, and employer money counts', () => {
+  const over = input => analyse({ ...base, ...input }).warnings.includes('overAnnualAllowance');
+  assert.ok(!over({ salary: 200000, contributions: [sac(60000)] }), 'exactly at the limit');
+  assert.ok(over({ salary: 200000, contributions: [sac(60001)] }));
+  assert.ok(over({ salary: 200000, contributions: [sac(30000)], employer: { amount: 30001, unit: 'gbp' } }));
+  assert.ok(!over({ salary: 200000, contributions: [sac(30000)], employer: { amount: 30000, unit: 'gbp' } }));
+});

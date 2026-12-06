@@ -432,3 +432,5 @@ body.has-results .scroll-room { display: none; }
   .doc-page .site-header { margin-bottom: 64px; }
   .doc-page .site-footer { margin-top: 64px; }
 }
+.doc a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.doc a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }

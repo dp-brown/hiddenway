@@ -21,6 +21,7 @@
 
   const CLAIM = 'Claim it online at gov.uk, or on your Self Assessment return if you file one.';
   const CARRY = 'You may be able to pay in more using unused allowance from earlier years. We can’t see that, so we haven’t included it.';
+  const OVER_LIMIT = 'If you pay in more than that, a tax charge may apply. We haven’t worked it out.';
   const LIMIT_DEF = 'This is the most you can pay into pensions each year with tax relief.';
 
   // WhyBody: [title, text]
@@ -34,6 +35,7 @@
     'D': ['Why this happens', `You’ve lost all of your tax-free allowance because you earn over ${T125}. Getting it back would take more than your yearly pension limit. ${LIMIT_DEF} So we’ve worked out what using all of it would save you. ${CARRY}`],
     'D reduced headroom': ['Why this happens', `Some of your yearly pension limit has already been used, including by any employer payments. ${LIMIT_DEF} Using the rest still saves you tax. ${CARRY}`],
     'D zero headroom': ['Why this happens', `Your payments this year, including any from your employer, have used up your yearly pension limit. ${LIMIT_DEF} You may be able to pay in more using unused allowance from earlier years. We can’t see that, so check your position at <a href="https://www.gov.uk/guidance/pension-schemes-work-out-your-annual-allowance" target="_blank" rel="noopener">gov.uk<span class="visually-hidden"> (opens in a new tab)</span></a> before paying in more.`],
+    'D over limit': ['Why this happens', `Your payments this year, including any from your employer, have used up your yearly pension limit. ${LIMIT_DEF} ${OVER_LIMIT} You may be able to pay in more using unused allowance from earlier years. We can’t see that, so check your position at <a href="https://www.gov.uk/guidance/pension-schemes-work-out-your-annual-allowance" target="_blank" rel="noopener">gov.uk<span class="visually-hidden"> (opens in a new tab)</span></a> before paying in more.`],
     'Already-escaped (both)': ['How you got clear', `Your income was over ${T100}, which starts eating into your tax-free personal allowance. Your pension contributions and charitable donations have brought your income down, and your full tax-free allowance with it.`],
     'Already-escaped pension only': ['How you got clear', `Your income was over ${T100}, which starts eating into your tax-free personal allowance. Your pension contributions have brought your income down, and your full tax-free allowance with it.`],
     'Already-escaped donations only': ['How you got clear', `Your income was over ${T100}, which starts eating into your tax-free personal allowance. Your charitable donations have brought your income down, and your full tax-free allowance with it.`],
@@ -132,7 +134,8 @@
 
     // Headline, why, how it works
     const h = headline(view);
-    const [whyTitle, whyText] = WHY[view.variants.whyBody];
+    const overLimit = view.variants.whyBody === 'D zero headroom' && (view.warnings || []).includes('overAnnualAllowance');
+    const [whyTitle, whyText] = WHY[overLimit ? 'D over limit' : view.variants.whyBody];
     const near = view.variants.whyBody === 'A' && view.why && view.why.proximity ? NEAR : null;
     const earningsWarn = (view.warnings || []).includes('contributionsExceedRelevantEarnings');
     let html = `

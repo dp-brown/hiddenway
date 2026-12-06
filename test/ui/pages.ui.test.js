@@ -63,7 +63,8 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
     const p = await open('methodology');
     const lists = await p.locator('.doc-section', { hasText: 'Pension contributions' }).locator('li').count();
     assert.equal(lists, 3);
-    assert.equal(await p.locator('.doc-section', { hasText: 'What it does not cover' }).locator('li').count(), 8);
+    assert.equal(await p.locator('.doc-section', { hasText: 'What it does not cover' }).locator('li').count(), 9);
+    assert.ok((await p.locator('.doc-section', { hasText: 'What it does not cover' }).locator('li').allTextContents()).includes('The annual allowance charge for paying in over the limit'));
     assert.equal(await p.locator('.callout--info .t-body-trust').textContent(), 'Check before you act');
     const text = await p.locator('article').textContent();
     assert.ok(text.includes('If your employer offers salary sacrifice, paying that way also saves National Insurance.'), 'same wording as the results note');
@@ -86,10 +87,13 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
     assert.equal(ni.class4Upper, ni.upperEarningsLimit, 'the page says "the same band"');
   });
 
-  await t.test('privacy: says what the build does (no figures sent) and keeps the contact placeholder visible', async () => {
+  await t.test('privacy: says what the build does (no figures sent) and gives the contact address as a link', async () => {
     const p = await open('privacy');
     const text = await p.locator('article').textContent();
     assert.ok(text.includes('We don’t send any of your figures.'));
-    assert.ok(text.includes('[contact address, to confirm]'), 'placeholder stays until the address is confirmed');
+    assert.ok(!/\[[^\]]*to confirm[^\]]*\]/.test(text), 'no unresolved brackets left');
+    const link = p.locator('.doc-section', { hasText: 'Who we are' }).locator('a');
+    assert.equal(await link.getAttribute('href'), 'mailto:hiddenwayapp@gmail.com');
+    assert.equal(await link.textContent(), 'hiddenwayapp@gmail.com');
   });
 });

@@ -71,6 +71,20 @@ test('UI results', { skip: H.unavailable || false }, async t => {
     });
   }
 
+  await t.test('Band D: the tax-charge sentence appears only when payments are over the limit, not at it', async () => {
+    const p = await H.open(browser);
+    const S = 'If you pay in more than that, a tax charge may apply. We haven’t worked it out.';
+    const why = async () => p.locator('.result-block').first().textContent();
+    await H.renderWith(p, { ...base, salary: 200000, contributions: [sac(60000)] });
+    assert.ok(!(await why()).includes(S), 'exactly at £60,000: unchanged');
+    await H.renderWith(p, { ...base, salary: 200000, contributions: [sac(65000)] });
+    assert.ok((await why()).includes(S), 'over £60,000');
+    await H.renderWith(p, { ...base, salary: 200000, contributions: [sac(30000)], employer: { amount: 35000, unit: 'gbp' } });
+    assert.ok((await why()).includes(S), 'the employer’s money counts towards the limit');
+    await H.renderWith(p, { ...base, salary: 200000, contributions: [sac(30000)] });
+    assert.ok(!(await why()).includes(S), 'well under the limit: reduced headroom text, no sentence');
+  });
+
   await t.test('the salary sacrifice note states a fact and names the amount', async () => {
     const p = await H.open(browser);
     await H.renderWith(p, { ...base, salary: 128000 });
