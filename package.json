@@ -3,6 +3,11 @@
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:ui": "node --test --test-concurrency=1 test/ui/*.ui.test.js",
+    "test:all": "npm test && npm run test:ui",
     "bundle": "node scripts/bundle.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.40.0"
   }
 }
