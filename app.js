@@ -738,5 +738,5 @@
   }));
 
   // Exposed for the build and for checks in the console. Not part of the UI.
-  window.HiddenWayApp = { state, parseAmount, engineInput, ui: { reveal, showEl, hideEl } };
+  window.HiddenWayApp = { state, parseAmount, engineInput, ui: { reveal, showEl, hideEl, morph } };
 })();

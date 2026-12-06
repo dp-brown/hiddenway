@@ -298,13 +298,60 @@
         </section>
       </div>
 
+
+      <!-- Feedback: appears with the results. Figma: Feedback Section, states Ask, Comment up, Comment down, Thanks. -->
+      <div class="feedback-wrap" data-feedback hidden>
+        <hr class="divider">
+        <section class="feedback" aria-label="Feedback">
+          <div class="feedback-panel" data-panel="ask">
+            <p class="t-body-trust" id="feedback-ask">Did you find this calculator useful?</p>
+            <div class="feedback-options" role="group" aria-labelledby="feedback-ask">
+              <button type="button" class="thumb" data-answer="no" aria-label="No, it was not useful"><svg width="60" height="56" viewBox="0 0 60 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<path d="M39.8069 2.5989C33.9007 0.827051 28.467 0.000384516 22.6789 0.000384516L9.33092 0C6.96843 0 4.842 1.5358 4.3699 3.89826C4.01537 5.78814 4.72443 7.55998 5.90571 8.62319C3.77928 9.09576 2.12594 11.1037 2.12594 13.3481C2.12594 14.7654 2.8346 16.1832 3.77977 17.0098C1.65334 17.4824 0 19.4903 0 21.7348C0 23.5066 0.945147 25.1604 2.4805 25.9871C0.826669 26.9323 -0.118028 28.7041 0.118023 30.8301C0.472553 33.3106 2.71656 35.0824 5.31558 35.0824H21.0261C20.908 35.4369 20.79 35.7911 20.5535 36.2636C19.6084 38.6261 17.8365 43.115 17.8365 47.6035C17.8365 52.683 21.3802 55.7541 23.8607 55.9901C25.3965 56.1082 26.5777 55.1634 26.8138 53.3916C27.2864 50.2025 29.4123 45.4775 30.2395 43.5872C30.4756 42.9966 30.8301 42.524 31.1846 42.0514C32.6019 40.3976 36.2642 36.3813 39.6894 34.0188V33.5462L39.689 3.30767C39.807 3.07119 39.807 2.8351 39.807 2.59901L39.8069 2.5989Z" fill="currentColor"/>
+<path d="M57.1708 0.708496H46.6577C45.2404 0.708496 43.9407 1.88973 43.9407 3.42553V33.6651C43.9407 35.0824 45.1219 36.3821 46.6577 36.3821H57.1708C58.5881 36.3821 59.8878 35.2009 59.8878 33.6651V3.3074C59.8878 1.88973 58.7066 0.708496 57.1708 0.708496ZM51.9736 10.9852C50.4378 10.9852 49.1385 9.68596 49.1385 8.15016C49.1385 6.61436 50.4378 5.31511 51.9736 5.31511C53.5094 5.31511 54.8087 6.61436 54.8087 8.15016C54.8083 9.68596 53.509 10.9852 51.9736 10.9852Z" fill="currentColor"/>
+</svg></button>
+              <button type="button" class="thumb" data-answer="yes" aria-label="Yes, it was useful"><svg width="60" height="56" viewBox="0 0 60 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<path d="M57.2868 29.9499C58.9371 29.0067 59.8798 27.2386 59.6443 25.1171C59.2905 22.6419 57.0513 20.8738 54.4577 20.8738L38.7806 20.8734C38.8984 20.5196 39.0162 20.1662 39.2521 19.6947C40.1953 17.3372 41.9634 12.8578 41.9634 8.37879C41.9634 3.31003 38.4272 0.245404 35.952 0.00985328C34.4194 -0.107942 33.2407 0.834813 33.0051 2.60288C32.5336 5.78527 30.4121 10.5002 29.5867 12.3866C29.3511 12.976 28.9973 13.4476 28.6436 13.9192C27.2293 15.5695 23.5748 19.5773 20.1569 21.9348V22.4063V52.582C20.1569 52.8176 20.1569 53.0536 20.0391 53.407C25.9327 55.1751 31.3549 56 37.1307 56H50.5683C52.9258 56 55.0477 54.4674 55.5188 52.11C55.8726 50.2241 55.165 48.456 53.9863 47.395C56.1082 46.9235 57.758 44.9198 57.758 42.6801C57.758 41.2658 57.0508 39.851 56.1077 39.0261C58.2296 38.5545 59.8794 36.5508 59.8794 34.3111C59.7617 32.3075 58.8189 30.7749 57.2864 29.95L57.2868 29.9499Z" fill="currentColor"/>
+<path d="M13.202 19.6948H2.71129C1.297 19.6948 0 20.8736 0 22.4061V52.5818C0 53.9961 1.17874 55.2931 2.71129 55.2931H13.202C14.6163 55.2931 15.9133 54.1143 15.9133 52.5818L15.9129 22.4061C15.7951 20.9918 14.6164 19.6948 13.2017 19.6948H13.202ZM7.89773 50.4599C6.36517 50.4599 5.06866 49.1634 5.06866 47.6308C5.06866 46.0982 6.36517 44.8017 7.89773 44.8017C9.43028 44.8017 10.7268 46.0982 10.7268 47.6308C10.7268 49.2811 9.43028 50.4599 7.89773 50.4599Z" fill="currentColor"/>
+</svg></button>
+            </div>
+          </div>
+          <form class="feedback-panel" data-panel="comment" hidden novalidate>
+            <label class="t-body-trust" for="feedback-comment" data-feedback-question></label>
+            <div class="input"><input type="text" id="feedback-comment" name="comment" maxlength="500" autocomplete="off" placeholder="Optional"></div>
+            <div class="feedback-actions">
+              <button type="submit" class="btn feedback-send">Send</button>
+              <button type="button" class="feedback-skip">Skip</button>
+            </div>
+          </form>
+          <div class="feedback-panel" data-panel="thanks" hidden tabindex="-1" role="status">
+            <p class="t-body-trust">Thank you. That helps us improve it.</p>
+          </div>
+        </section>
+      </div>
+
       <div class="scroll-room" aria-hidden="true"></div>
     </div>
   </main>
+
+  <div class="page-inner">
+    <div class="reading">
+      <footer class="site-footer">
+        <hr class="footer-rule">
+        <p class="footer-name">HiddenWay</p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="privacy.html">Privacy</a>
+          <a href="methodology.html">Methodology</a>
+        </nav>
+        <p class="footer-note">©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales &amp; Northern Ireland</p>
+      </footer>
+    </div>
+  </div>
 </div>
 
 <script src="hiddenway-engine.js"></script>
 <script src="app.js"></script>
-  <script src="results.js"></script>
+<script src="results.js"></script>
+<script src="feedback.js"></script>
 </body>
 </html>

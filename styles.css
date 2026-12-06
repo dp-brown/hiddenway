@@ -388,3 +388,33 @@ body.has-steps .scroll-room { display: block; height: 80vh; height: 80dvh; }
   .breakdown-wrap.is-wide .b-tabs { display: none; }
   .breakdown-wrap.is-wide .b-col-head { display: block; }
 }
+
+/* ── Feedback ────────────────────────────────────────────── */
+/* Figma Feedback Section: dark block, 24 padding, 24 between its parts. Shown with the results. */
+.feedback-wrap[hidden] { display: none; }
+.feedback { background: var(--color-surface-inverse); color: var(--color-ink-inverse); padding: var(--spacing-md); }
+.feedback-panel { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.feedback-panel[hidden] { display: none; }
+.feedback-panel:focus { outline: none; }
+.feedback-options { display: flex; gap: 64px; padding: 0 var(--spacing-sm); }
+.thumb { background: none; border: 0; padding: 0; width: 60px; height: 56px; cursor: pointer; color: var(--color-ink-inverse); display: grid; place-items: center; }
+.thumb svg { display: block; width: 60px; height: 56px; }
+.thumb:hover { opacity: 0.8; }
+.feedback-actions { display: flex; align-items: center; gap: var(--spacing-md); }
+.feedback .btn { border: 0; background: var(--color-ink-inverse); color: var(--color-surface-inverse); width: auto; }
+.feedback .btn:hover { background: var(--color-hairline); }
+.feedback-skip { background: none; border: 0; padding: 6px 0; min-height: 44px; cursor: pointer; font-size: 16px; line-height: 32px; font-weight: 700; color: var(--color-ink-inverse); }
+.feedback-skip:hover { text-decoration: underline; }
+.feedback :focus-visible { outline: 2px solid var(--color-ink-inverse); outline-offset: 2px; }
+.feedback .input:focus-within { outline: none; }
+body.has-results .scroll-room { display: none; }
+
+/* ── Footer ──────────────────────────────────────────────── */
+.site-footer { margin-top: var(--spacing-2xl); display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.footer-rule { border: 0; border-top: 2px solid var(--color-hairline); margin: 0; width: 100%; }
+.footer-name { font-size: 18px; line-height: 32px; font-weight: 500; }
+.footer-links { display: flex; gap: var(--spacing-xl); }
+.footer-links a { display: block; padding: var(--spacing-xs) 0; font-size: 16px; line-height: 32px; font-weight: 700; color: var(--color-ink-primary); text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-links a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.footer-note { font-size: 12px; line-height: 18px; font-weight: 300; }

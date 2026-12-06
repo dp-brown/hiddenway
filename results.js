@@ -231,6 +231,8 @@
     const wasShown = !step.hidden;
     render();
     reveal('step-results');
+    document.body.classList.add('has-results');
+    document.dispatchEvent(new CustomEvent('hw:results-shown'));
     if (wasShown) step.querySelector('h2').focus({ preventScroll: true });
   }
 
@@ -238,6 +240,8 @@
   function clear() {
     const step = $('#step-results');
     if (step.hidden) return;
+    document.body.classList.remove('has-results');
+    document.dispatchEvent(new CustomEvent('hw:results-cleared'));
     hideEl(step).then(() => { if (step.hidden) { $('[data-results-summary]').innerHTML = ''; $('[data-breakdown-wrap]').innerHTML = ''; } });
   }
 
