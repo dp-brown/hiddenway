@@ -57,6 +57,28 @@
   // Tidy a £ amount when the field loses focus (120000 → 120,000).
   // Chrome scrolls an input into view when its value is set during blur, which can move
   // the button being tapped out from under the pointer, so the scroll position is kept.
+  // Percentage fields take digits and one decimal point, nothing else. Typing a letter does nothing; pasted text is cleaned.
+  const PCT_KEEP = /[^0-9.]/g;
+  function cleanPct(value) {
+    const v = value.replace(PCT_KEEP, '');
+    const dot = v.indexOf('.');
+    return dot < 0 ? v : v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '');
+  }
+  function guardPct(input, unit) {
+    input.addEventListener('beforeinput', e => {
+      if (unit() !== 'pct' || e.inputType !== 'insertText' || e.data == null) return;
+      if (e.data.length === 1 && /[^0-9.]/.test(e.data)) e.preventDefault();   // longer text (autofill, predictive keyboards) is cleaned after the fact
+    });
+    input.addEventListener('input', () => {
+      if (unit() !== 'pct') return;
+      const clean = cleanPct(input.value);
+      if (clean === input.value) return;
+      const caret = input.selectionStart - (input.value.length - clean.length);
+      input.value = clean;
+      input.setSelectionRange(Math.max(0, caret), Math.max(0, caret));
+    });
+  }
+
   function tidyOnBlur(input) {
     const n = parseAmount(input.value);
     if (!Number.isFinite(n)) return input.value;
@@ -387,6 +409,7 @@
     }));
     const input = el.querySelector('input');
     if (input) {
+      guardPct(input, () => card.unit);
       input.addEventListener('input', () => { card.raw = input.value; onPensionChange(); revalidatePensionIfShown(); });
       input.addEventListener('blur', () => { if (card.unit === 'gbp') card.raw = tidyOnBlur(input); });
       input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pensionSection().querySelector('[data-action="next"]').click(); } });
@@ -425,6 +448,7 @@
       host.querySelector(`.tab[data-unit="${P.employer.unit}"]`).focus();
       revalidatePensionIfShown();
     }));
+    guardPct(input, () => P.employer.unit);
     input.addEventListener('input', () => { P.employer.raw = input.value; onPensionChange(); revalidatePensionIfShown(); });
     input.addEventListener('blur', () => { if (P.employer.unit === 'gbp') P.employer.raw = tidyOnBlur(input); });
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pensionSection().querySelector('[data-action="next"]').click(); } });

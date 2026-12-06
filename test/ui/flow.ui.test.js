@@ -200,3 +200,83 @@ test('UI flow', { skip: H.unavailable || false }, async t => {
     await H.show(p, '#breakdown-body');
   });
 });
+
+test('UI percentage fields', { skip: H.unavailable || false }, async t => {
+  const browser = await H.launch();
+  t.after(() => browser.close());
+
+  async function sacrificeCard(p) {
+    await H.toPension(p, { salary: '80000' });
+    await p.click('[data-row=mine]'); await H.show(p, '.contribution-card');
+    await p.click('.contribution-card [data-value="sacrifice"]');
+    await H.show(p, '#card-1-amount');
+  }
+
+  await t.test('typing letters in a % field does nothing, digits and one decimal point go through', async () => {
+    const p = await H.open(browser);
+    await sacrificeCard(p);
+    await p.click('#card-1-amount');
+    await p.keyboard.type('1a2b.5c');
+    assert.equal(await p.inputValue('#card-1-amount'), '12.5');
+    await p.keyboard.type('.9');
+    assert.equal(await p.inputValue('#card-1-amount'), '12.59', 'a second decimal point is ignored');
+    await p.keyboard.type('£%- e');
+    assert.equal(await p.inputValue('#card-1-amount'), '12.59', 'symbols, minus, spaces and e are ignored too');
+    const c = await p.evaluate(() => window.HiddenWayApp.engineInput().contributions);
+    assert.equal(c[0].amount, 12.59);
+  });
+
+  await t.test('pasted or autofilled text is cleaned the same way', async () => {
+    const p = await H.open(browser);
+    await sacrificeCard(p);
+    await p.fill('#card-1-amount', 'abc');
+    assert.equal(await p.inputValue('#card-1-amount'), '', 'letters only leaves it empty');
+    await p.fill('#card-1-amount', '1x5%');
+    assert.equal(await p.inputValue('#card-1-amount'), '15');
+    await p.fill('#card-1-amount', '1.2.3');
+    assert.equal(await p.inputValue('#card-1-amount'), '1.23');
+    await p.fill('#card-1-amount', '1,500');
+    assert.equal(await p.inputValue('#card-1-amount'), '1500', 'commas are not part of a percentage');
+  });
+
+  await t.test('the caret stays where the person is typing when a character is dropped', async () => {
+    const p = await H.open(browser);
+    await sacrificeCard(p);
+    await p.fill('#card-1-amount', '15');
+    await p.evaluate(() => { const i = document.getElementById('card-1-amount'); i.setSelectionRange(1, 1); });
+    await p.keyboard.type('q');
+    await p.keyboard.type('2');
+    assert.equal(await p.inputValue('#card-1-amount'), '125');
+  });
+
+  await t.test('the employer % field is guarded as well', async () => {
+    const p = await H.open(browser);
+    await H.toPension(p);
+    await p.click('[data-row=employer]'); await H.show(p, '#employer-amount');
+    await p.click('#employer-amount');
+    await p.keyboard.type('5abc.5');
+    assert.equal(await p.inputValue('#employer-amount'), '5.5');
+  });
+
+  await t.test('£ fields are unchanged: letters still reach the field and get the error message', async () => {
+    const p = await H.open(browser);
+    await H.toPension(p, { salary: '80000' });
+    await p.click('[data-row=mine]'); await H.show(p, '.contribution-card');
+    await p.click('.contribution-card [data-value="relief_at_source"]');
+    await H.show(p, '#card-1-amount');
+    await p.fill('#card-1-amount', 'abc');
+    assert.equal(await p.inputValue('#card-1-amount'), 'abc');
+    await H.next(p, 'pension');
+    assert.ok(await H.vis(p, '[data-card-amount] .error-message'));
+  });
+
+  await t.test('switching % to £ lets the field take what a £ field takes', async () => {
+    const p = await H.open(browser);
+    await sacrificeCard(p);
+    await p.click('.contribution-card .tab[data-unit="gbp"]');
+    await p.fill('#card-1-amount', '1,500');
+    assert.equal(await p.inputValue('#card-1-amount'), '1,500');
+    await p.click('.contribution-card .tab[data-unit="pct"]');
+    assert.equal(await p.inputValue('#card-1-amount'), '', 'switching clears it, nothing carries across');
+  });
+});
