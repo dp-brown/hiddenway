@@ -97,3 +97,16 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
     assert.equal(await link.textContent(), 'hiddenwayapp@gmail.com');
   });
 });
+
+test('soft release: every page asks search engines to stay away', { skip: H.unavailable || false }, async t => {
+  const browser = await H.launch();
+  t.after(() => browser.close());
+  for (const name of ['index', 'methodology', 'privacy']) {
+    const p = await browser.newPage();
+    await p.goto(url(name));
+    assert.equal(await p.getAttribute('meta[name="robots"]', 'content'), 'noindex', name);
+    await p.close();
+  }
+  const fs = require('node:fs');
+  for (const f of ['sitemap.xml', 'robots.txt']) assert.ok(!fs.existsSync(path.resolve(__dirname, '../../', f)), `${f} must not exist until promotion (a robots.txt block would hide the noindex from crawlers)`);
+});
