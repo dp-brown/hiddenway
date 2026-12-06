@@ -1,103 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy · HiddenWay</title>
+<meta name="description" content="What HiddenWay collects, what it does not, and how feedback is handled.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg: #faf8f5;
-  --white: #ffffff;
-  --stone-900: #1c1917;
-  --stone-600: #57534e;
-  --stone-500: #78716c;
-  --stone-400: #757069;
-  --stone-200: #e7e5e4;
-  --terra: #c4714a;
-  --terra-text: #9d5230;
-  --sans: 'DM Sans', sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1a1714;
-    --white: #201d1a;
-    --stone-900: #f0ebe3;
-    --stone-600: #b0a89e;
-    --stone-500: #9e9590;
-    --stone-400: #969290;
-    --stone-200: #2c2824;
-    --terra-text: #d08258;
-  }
-}
-body { font-family: var(--sans); background: var(--bg); color: var(--stone-900); min-height: 100vh; -webkit-font-smoothing: antialiased; }
-nav { display: flex; align-items: center; padding: 16px 32px; border-bottom: 1px solid var(--stone-200); background: var(--bg); }
-.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-.nav-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--terra); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.nav-name { font-weight: 900; font-size: 17px; letter-spacing: -0.5px; }
-main { max-width: 640px; margin: 0 auto; padding: 48px 24px 100px; }
-h1 { font-weight: 900; font-size: clamp(1.8rem, 5vw, 2.4rem); letter-spacing: -1px; margin-bottom: 8px; }
-.updated { font-size: 13px; color: var(--stone-400); margin-bottom: 40px; }
-h2 { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.3px; margin: 36px 0 10px; }
-p, li { font-size: 15px; color: var(--stone-600); line-height: 1.7; margin-bottom: 12px; }
-ul { padding-left: 22px; margin-bottom: 12px; }
-a { color: var(--terra-text); }
-.back { display: inline-block; margin-top: 40px; font-size: 14px; font-weight: 700; color: var(--terra-text); text-decoration: none; }
-.back:hover { text-decoration: underline; }
-</style>
-<script data-goatcounter="https://hiddenway.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=Libre+Baskerville:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script data-goatcounter="https://hiddenway.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<div class="page doc-page">
+  <header class="site-header">
+    <a class="logo" href="index.html" aria-label="HiddenWay home">
+      <span class="logo-word"><span class="hidden">Hidden</span><span class="way">Way</span></span>
+      <img class="logo-mark" src="assets/mark.svg" width="163" height="24" alt="">
+    </a>
+  </header>
 
-<nav>
-  <a href="index.html" class="nav-logo">
-    <div class="nav-dot">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-        <path d="M8 3 L8 8 L11 10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="8" cy="8" r="5.5" stroke="white" stroke-width="1.5"/>
-      </svg>
+  <main class="page-inner">
+    <div class="reading">
+      <article class="doc">
+        <header class="doc-title">
+          <p class="t-mono-label">PRIVACY</p>
+          <h1 class="t-h1">Privacy</h1>
+          <p class="t-small">Last updated 6 December 2026</p>
+        </header>
+        <section class="doc-section" aria-labelledby="s-the-short-version">
+          <h2 class="t-h2" id="s-the-short-version">The short version</h2>
+          <p class="t-body">We don’t ask for your name, email or an account. We count visits with privacy-friendly analytics. If you answer the feedback question, we receive your answer and any comment you choose to write.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-who-we-are">
+          <h2 class="t-h2" id="s-who-we-are">Who we are</h2>
+          <p class="t-body">HiddenWay is run by one person, acting as the data controller under UK GDPR. You can contact us at [contact address, to confirm].</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-how-we-count-visits">
+          <h2 class="t-h2" id="s-how-we-count-visits">How we count visits</h2>
+          <p class="t-body">We use GoatCounter, a privacy-friendly analytics service. It counts page views and tells us roughly where visits come from. It doesn’t use cookies to follow you around.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-feedback">
+          <h2 class="t-h2" id="s-feedback">Feedback</h2>
+          <p class="t-body">When you send feedback, we receive your answer and any comment. We don’t attach your name, email or an account to it. We don’t send any of your figures. It reaches us through Formspree, which logs your IP address as part of running its service. We don’t use that IP address or link it to your figures.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-what-we-dont-collect">
+          <h2 class="t-h2" id="s-what-we-dont-collect">What we don’t collect</h2>
+          <p class="t-body">We don’t collect your name, email address or account details. We don’t sell or share your data. We don’t show advertising.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-your-rights">
+          <h2 class="t-h2" id="s-your-rights">Your rights</h2>
+          <p class="t-body">Under UK GDPR you can ask what we hold about you, and ask us to correct or delete it. Because feedback carries no identifiers, we can’t tell which submission is yours. If you contact us, we will tell you what we can.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-changes">
+          <h2 class="t-h2" id="s-changes">Changes</h2>
+          <p class="t-body">If this notice changes, we will update this page and its date.</p>
+        </section>
+      </article>
     </div>
-    <span class="nav-name">HiddenWay</span>
-  </a>
-</nav>
+  </main>
 
-<main>
-  <h1>Privacy notice</h1>
-  <p class="updated">Last updated: 6 July 2026</p>
-
-  <h2>The short version</h2>
-  <p>Everything you type into HiddenWay is calculated in your browser. Nothing you enter is saved. We don't use cookies. We don't ask for your name or email. We count visits with privacy-first analytics that hold no personal data.</p>
-
-  <h2>What we collect</h2>
-  <p>One thing, and only if you choose to: when you tap Yes or No on the feedback question, we receive your answer along with the income, escape contribution, and tax relief figures from your calculation. We don't attach your name, email, or any account to it. The submission reaches us through Formspree, which logs your IP address as part of running its service. We don't use that IP or link it to your figures.</p>
-
-  <h2>How feedback is handled</h2>
-  <ul>
-    <li>Feedback is submitted via Formspree, a form-processing service. Formspree's own <a href="https://formspree.io/legal/privacy-policy/" rel="noopener">privacy policy</a> applies to their processing.</li>
-    <li>Submissions are deleted from Formspree within 30 days.</li>
-    <li>We retain the anonymised figures by email for product analysis: understanding whether the tool helps the people it's built for.</li>
-  </ul>
-
-  <h2>How we count visits</h2>
-  <p>We use GoatCounter to count visits. It's privacy-first: no cookies, no personal data, no tracking across sites. We see aggregate numbers only, such as how many people opened the tool and which pages they viewed. We can't identify you from them.</p>
-
-  <h2>What we never collect</h2>
-  <p>No cookies. No advertising trackers. No data brokers. No tracking across other sites. Your calculation inputs never leave your device unless you submit feedback, and even then no identifying information travels with them.</p>
-
-  <h2>If you email us</h2>
-  <p>If you contact <a href="mailto:hiddenwayapp@gmail.com">hiddenwayapp@gmail.com</a>, we'll use your email address only to reply. We won't add you to any list.</p>
-
-  <h2>Your rights</h2>
-  <p>Under UK GDPR you have rights over personal data, including access, correction, and erasure. Because feedback submissions carry no identifiers, we can't tell which is yours. But if you've emailed us, you can ask us to delete that correspondence at any time.</p>
-
-  <h2>Who we are</h2>
-  <p>HiddenWay is built and run by one person, acting as the data controller under UK GDPR. For any question about this notice or your data, contact <a href="mailto:hiddenwayapp@gmail.com">hiddenwayapp@gmail.com</a>.</p>
-
-  <a href="index.html" class="back">← Back to HiddenWay</a>
-</main>
-
+  <div class="page-inner">
+    <div class="reading">
+      <footer class="site-footer">
+        <hr class="footer-rule">
+        <p class="footer-name">HiddenWay</p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="privacy.html">Privacy</a>
+          <a href="methodology.html">Methodology</a>
+        </nav>
+        <p class="footer-note">©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales &amp; Northern Ireland</p>
+      </footer>
+    </div>
+  </div>
+</div>
 </body>
 </html>

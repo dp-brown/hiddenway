@@ -418,3 +418,17 @@ body.has-results .scroll-room { display: none; }
 .footer-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer-links a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .footer-note { font-size: 12px; line-height: 18px; font-weight: 300; }
+
+/* ── Document pages (Methodology, Privacy) ───────────────── */
+/* Figma: header, title, sections and footer in one column, 48 apart on mobile and 64 in the 600 reading column. */
+.doc { display: flex; flex-direction: column; gap: 48px; }
+.doc-title { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.doc-section { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.doc-section ul { padding-left: 24px; }
+.doc-page .site-header { margin-bottom: 48px; }
+.doc-page .site-footer { margin-top: 48px; }
+@media (min-width: 1024px) {
+  .doc { gap: 64px; }
+  .doc-page .site-header { margin-bottom: 64px; }
+  .doc-page .site-footer { margin-top: 64px; }
+}

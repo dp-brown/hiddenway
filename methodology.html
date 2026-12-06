@@ -1,106 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Methodology · HiddenWay</title>
+<meta name="description" content="How HiddenWay works out the numbers: the £100k tax trap, adjusted net income, pension contributions and what the calculator does not cover.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg: #faf8f5;
-  --white: #ffffff;
-  --stone-900: #1c1917;
-  --stone-600: #57534e;
-  --stone-500: #78716c;
-  --stone-400: #757069;
-  --stone-200: #e7e5e4;
-  --terra: #c4714a;
-  --terra-text: #9d5230;
-  --sans: 'DM Sans', sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1a1714;
-    --white: #201d1a;
-    --stone-900: #f0ebe3;
-    --stone-600: #b0a89e;
-    --stone-500: #9e9590;
-    --stone-400: #969290;
-    --stone-200: #2c2824;
-    --terra-text: #d08258;
-  }
-}
-body { font-family: var(--sans); background: var(--bg); color: var(--stone-900); min-height: 100vh; -webkit-font-smoothing: antialiased; }
-nav { display: flex; align-items: center; padding: 16px 32px; border-bottom: 1px solid var(--stone-200); background: var(--bg); }
-.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-.nav-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--terra); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.nav-name { font-weight: 900; font-size: 17px; letter-spacing: -0.5px; }
-main { max-width: 640px; margin: 0 auto; padding: 48px 24px 100px; }
-h1 { font-weight: 900; font-size: clamp(1.8rem, 5vw, 2.4rem); letter-spacing: -1px; margin-bottom: 8px; }
-.updated { font-size: 13px; color: var(--stone-400); margin-bottom: 40px; }
-h2 { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.3px; margin: 36px 0 10px; }
-p, li { font-size: 15px; color: var(--stone-600); line-height: 1.7; margin-bottom: 12px; }
-ul { padding-left: 22px; margin-bottom: 12px; }
-a { color: var(--terra-text); }
-.back { display: inline-block; margin-top: 40px; font-size: 14px; font-weight: 700; color: var(--terra-text); text-decoration: none; }
-.back:hover { text-decoration: underline; }
-</style>
-<script data-goatcounter="https://hiddenway.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=Libre+Baskerville:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script data-goatcounter="https://hiddenway.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<div class="page doc-page">
+  <header class="site-header">
+    <a class="logo" href="index.html" aria-label="HiddenWay home">
+      <span class="logo-word"><span class="hidden">Hidden</span><span class="way">Way</span></span>
+      <img class="logo-mark" src="assets/mark.svg" width="163" height="24" alt="">
+    </a>
+  </header>
 
-<nav>
-  <a href="index.html" class="nav-logo">
-    <div class="nav-dot">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-        <path d="M8 3 L8 8 L11 10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="8" cy="8" r="5.5" stroke="white" stroke-width="1.5"/>
-      </svg>
+  <main class="page-inner">
+    <div class="reading">
+      <article class="doc">
+        <header class="doc-title">
+          <p class="t-mono-label">METHODOLOGY</p>
+          <h1 class="t-h1">How the numbers work</h1>
+          <p class="t-small">Last updated 6 December 2026</p>
+        </header>
+        <section class="doc-section" aria-labelledby="s-what-this-does">
+          <h2 class="t-h2" id="s-what-this-does">What this does</h2>
+          <p class="t-body">HiddenWay shows what earning over £100,000 costs you in tax, and what paying into a pension or giving to charity would change. It uses 2026/27 rates for England, Wales and Northern Ireland. The figures are illustrative. They are not financial advice.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-the-60-trap">
+          <h2 class="t-h2" id="s-the-60-trap">The 60% trap</h2>
+          <p class="t-body">Between £100,000 and £125,140 of adjusted net income, you lose £1 of your £12,570 personal allowance for every £2 over £100,000. That makes the effective income tax rate on that slice 60%. Above £125,140 your allowance is gone.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-adjusted-net-income">
+          <h2 class="t-h2" id="s-adjusted-net-income">Adjusted net income</h2>
+          <p class="t-body">We start with your gross income: your salary, plus any dividends, savings interest and rental profit you entered. We take off your personal pension contributions, at their gross value, and your Gift Aid donations. What is left sets your personal allowance. Employer contributions do not reduce it.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-pension-contributions">
+          <h2 class="t-h2" id="s-pension-contributions">Pension contributions</h2>
+          <p class="t-body">You can enter more than one, each with its own method. They all reduce adjusted net income by the same gross amount. Everything else differs.</p>
+          <ul class="t-body">
+            <li>Salary sacrifice lowers your pay, so it also saves National Insurance. There is nothing to claim.</li>
+            <li>From pay before tax lowers your taxable pay. There is nothing to claim.</li>
+            <li>Paying in yourself: you enter what leaves your bank and your provider adds 25% on top. You claim any higher-rate relief back from HMRC.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-the-after-figures">
+          <h2 class="t-h2" id="s-the-after-figures">The After figures</h2>
+          <p class="t-body">After assumes a one-off payment you make yourself, large enough to bring your adjusted net income back to £100,000. For very high incomes we cap it at what is left of the standard £60,000 annual allowance, and we say so on screen. If your employer offers salary sacrifice, paying that way also saves National Insurance.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-dividends-savings-and-rental">
+          <h2 class="t-h2" id="s-dividends-savings-and-rental">Dividends, savings and rental</h2>
+          <p class="t-body">Rental profit is taxed with your salary. Dividends and savings interest are taxed after your other income, at their own rates, with the dividend allowance and the personal savings allowance, which depends on your tax band.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-national-insurance">
+          <h2 class="t-h2" id="s-national-insurance">National Insurance</h2>
+          <p class="t-body">Employees pay 8% on pay between £12,570 and £50,270, and 2% above that. Salary sacrifice lowers your pay, so it lowers your National Insurance too. Self-employed people pay Class 4 on their profit instead: 6% on the same band and 2% above it.</p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-what-it-does-not-cover">
+          <h2 class="t-h2" id="s-what-it-does-not-cover">What it does not cover</h2>
+          <p class="t-body">We only model the standard £60,000 annual allowance. We do not cover:</p>
+          <ul class="t-body">
+            <li>Limited company director income</li>
+            <li>Defined benefit pensions</li>
+            <li>Benefits in kind</li>
+            <li>Child benefit</li>
+            <li>Scottish rates</li>
+            <li>Gift Aid carry-back to the previous tax year</li>
+            <li>The tapered annual allowance for very high incomes</li>
+            <li>Unused pension allowance carried forward from earlier years</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" aria-labelledby="s-where-the-rates-come-from">
+          <h2 class="t-h2" id="s-where-the-rates-come-from">Where the rates come from</h2>
+          <p class="t-body">HMRC rates for 2026/27. The personal allowance and the income tax bands are frozen until April 2031. Other rates can change, so we update this page when they do. From April 2027, tax rates on savings and rental income are due to rise.</p>
+        </section>
+
+        <aside class="callout callout--info">
+          <p class="t-body-trust">Check before you act</p>
+          <p class="t-body-regular">These figures are a guide. Check your position with an adviser or HMRC before you pay in. Earning over £100,000 no longer means you must file a Self Assessment return on its own, but you may still need to if you have self-employment or rental income.</p>
+        </aside>
+      </article>
     </div>
-    <span class="nav-name">HiddenWay</span>
-  </a>
-</nav>
+  </main>
 
-<main>
-  <h1>Methodology</h1>
-
-  <h2>The trap</h2>
-  <p>Once your income passes £100,000, HMRC removes £1 of your tax-free personal allowance for every £2 you earn. By £125,140 the whole allowance is gone. Across that band, part of your income is taxed at roughly 60%, far more than the headline higher rate. This tool calculates how a pension contribution restores the allowance and lowers that rate.</p>
-
-  <h2>What we calculate</h2>
-  <p>From your income, we work out how much of it falls in the trap, the contribution needed to bring your adjusted net income back to £100,000, the tax relief that contribution earns, its real cost after relief, and the effect on your take-home pay and projected pot.</p>
-
-  <h2>The figures we use</h2>
-  <ul>
-    <li>Personal allowance: £12,570, tapered between £100,000 and £125,140.</li>
-    <li>Basic-rate band: £37,700.</li>
-    <li>Higher-rate threshold: £50,270. Additional rate: above £125,140.</li>
-    <li>Dividends: taxed at 10.75% (basic), 35.75% (higher) and 39.35% (additional), after a £500 allowance.</li>
-    <li>Savings and rental profit: taxed at the normal 20/40/45% rates for this year. The separate higher rates announced for savings and property income take effect from April 2027, so they don't apply to 2026/27.</li>
-    <li>Personal Savings Allowance: £500 for higher-rate taxpayers, nil above £125,140.</li>
-    <li>National Insurance: Class 1 (8% then 2%) for employed income, Class 4 (6% then 2%) for self-employment profit. Take-home includes it. Pension contributions reduce Income Tax but not National Insurance.</li>
-    <li>Pension annual allowance: £60,000. Tax relief applies up to this limit and up to your earnings. Anything you pay above it gets no relief. We don't model carry-forward of unused allowance from earlier years, or the tax charge on contributions above the limit.</li>
-  </ul>
-  <p>These are 2026/27 rates for England, Wales and Northern Ireland. The personal allowance and income tax thresholds are frozen until April 2031.</p>
-  <p class="updated">Rates last updated: Autumn Budget 2025 (26 November 2025).</p>
-
-  <h2>What we assume</h2>
-  <p>We assume your income is employment salary or self-employment profit, both of which count as relevant UK earnings for pension tax relief. You tell us how you contribute, and we model it accordingly: relief at source, net pay, or salary sacrifice. Salary sacrifice also saves National Insurance, which we include. Projected pot figures assume 5% growth a year and are illustrative, not a forecast.</p>
-
-  <h2>What we don't cover yet</h2>
-  <p>We don't yet model company directors who take income as dividends from a company they own. The rules for that are different: personal pension relief is capped at your earnings, not your total income, and the escape usually has to come from a company contribution. We screen those cases out rather than show a figure we can't stand behind. Scottish taxpayers are not covered, as Scotland sets its own income tax bands.</p>
-
-  <h2>This isn't financial advice</h2>
-  <p>HiddenWay is an information tool, not a financial adviser. The figures are estimates to help you understand your position, not a recommendation to act. Pension and tax decisions depend on your full circumstances. Speak to a qualified adviser or accountant before making a contribution.</p>
-
-  <h2>Questions</h2>
-  <p>If something here looks wrong, tell us: <a href="mailto:hiddenwayapp@gmail.com">hiddenwayapp@gmail.com</a>. Getting the numbers right is the point.</p>
-
-  <a href="index.html" class="back">← Back to HiddenWay</a>
-</main>
-
+  <div class="page-inner">
+    <div class="reading">
+      <footer class="site-footer">
+        <hr class="footer-rule">
+        <p class="footer-name">HiddenWay</p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="privacy.html">Privacy</a>
+          <a href="methodology.html">Methodology</a>
+        </nav>
+        <p class="footer-note">©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales &amp; Northern Ireland</p>
+      </footer>
+    </div>
+  </div>
+</div>
 </body>
 </html>
