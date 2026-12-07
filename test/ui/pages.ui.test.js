@@ -6,6 +6,7 @@ const H = require('./helpers.js');
 
 const PAGES = {
   methodology: { eyebrow: 'METHODOLOGY', h1: 'How the numbers work', sections: ['What this does', 'The 60% trap', 'Adjusted net income', 'Pension contributions', 'The After figures', 'Dividends, savings and rental', 'National Insurance', 'What it does not cover', 'Where the rates come from'] },
+  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['I’m a designer', 'Why I built it', 'What this is not', 'Questions or corrections'] },
   privacy: { eyebrow: 'PRIVACY', h1: 'Privacy', sections: ['The short version', 'Who we are', 'How we count visits', 'Feedback', 'What we don’t collect', 'Your rights', 'Changes'] },
 };
 const url = name => 'file://' + path.resolve(__dirname, `../../${name}.html`);
@@ -26,7 +27,7 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
       assert.equal(await p.locator('h1').count(), 1);
       assert.equal(await p.locator('h1').textContent(), spec.h1);
       assert.equal(await p.locator('.doc-title .t-mono-label').textContent(), spec.eyebrow);
-      assert.match(await p.locator('.doc-title .t-small').textContent(), /^Last updated \d{1,2} [A-Z][a-z]+ 2026$/);
+      if (name !== 'about') assert.match(await p.locator('.doc-title .t-small').textContent(), /^Last updated \d{1,2} [A-Z][a-z]+ 2026$/);
       assert.deepEqual(await p.locator('.doc-section h2').allTextContents(), spec.sections);
       assert.deepEqual(p.errors, []);
     });
@@ -45,8 +46,8 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
 
     await t.test(`${name}: footer matches the calculator, links reach the other pages and home`, async () => {
       const p = await open(name);
-      assert.deepEqual(await p.locator('.footer-links a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['privacy.html', 'methodology.html']);
-      assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland');
+      assert.deepEqual(await p.locator('.footer-links a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['privacy.html', 'methodology.html', 'about.html']);
+      assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland. Figures not checked by an adviser.');
       assert.equal(await p.getAttribute('.logo', 'href'), 'index.html');
     });
 
@@ -101,7 +102,7 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
 test('soft release: every page asks search engines to stay away', { skip: H.unavailable || false }, async t => {
   const browser = await H.launch();
   t.after(() => browser.close());
-  for (const name of ['index', 'methodology', 'privacy']) {
+  for (const name of ['index', 'methodology', 'privacy', 'about']) {
     const p = await browser.newPage();
     await p.goto(url(name));
     assert.equal(await p.getAttribute('meta[name="robots"]', 'content'), 'noindex', name);

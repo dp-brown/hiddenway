@@ -27,9 +27,9 @@ test('UI feedback and footer', { skip: H.unavailable || false }, async t => {
     const p = await H.open(browser);
     assert.ok(await H.vis(p, '.site-footer'));
     assert.equal(await p.locator('.footer-name').textContent(), 'HiddenWay');
-    assert.deepEqual(await p.locator('.footer-links a').allTextContents(), ['Privacy', 'Methodology']);
+    assert.deepEqual(await p.locator('.footer-links a').allTextContents(), ['Privacy', 'Methodology', 'Who built this']);
     assert.deepEqual(await p.locator('.footer-links a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['privacy.html', 'methodology.html']);
-    assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland');
+    assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland. Figures not checked by an adviser.');
     assert.equal(await p.getAttribute('.footer-links', 'aria-label'), 'Footer');
     for (const h of await p.locator('.footer-links a').evaluateAll(a => a.map(x => x.getBoundingClientRect().height))) assert.ok(h >= 44, `link tap height ${h}`);
   });
