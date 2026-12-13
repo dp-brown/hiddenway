@@ -434,3 +434,10 @@ body.has-results .scroll-room { display: none; }
 }
 .doc a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .doc a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+/* Footer link: "Method" below 1024px, "Methodology" from 1024px up. */
+.footer-links .long { display: none; }
+@media (min-width: 1024px) {
+  .footer-links .short { display: none; }
+  .footer-links .long { display: inline; }
+}
