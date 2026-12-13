@@ -6,7 +6,7 @@ const H = require('./helpers.js');
 
 const PAGES = {
   methodology: { eyebrow: 'METHODOLOGY', h1: 'How the numbers work', sections: ['What this does', 'The 60% trap', 'Adjusted net income', 'Pension contributions', 'The After figures', 'Dividends, savings and rental', 'National Insurance', 'What it does not cover', 'Where the rates come from'] },
-  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['I’m a designer', 'Why I built it', 'What this is not', 'Questions or corrections'] },
+  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['Who I am', 'Why I built this', 'What HiddenWay is', 'Before you act', 'Get in touch'] },
   privacy: { eyebrow: 'PRIVACY', h1: 'Privacy', sections: ['The short version', 'Who we are', 'How we count visits', 'Feedback', 'What we don’t collect', 'Your rights', 'Changes'] },
 };
 const url = name => 'file://' + path.resolve(__dirname, `../../${name}.html`);
@@ -27,7 +27,7 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
       assert.equal(await p.locator('h1').count(), 1);
       assert.equal(await p.locator('h1').textContent(), spec.h1);
       assert.equal(await p.locator('.doc-title .t-mono-label').textContent(), spec.eyebrow);
-      if (name !== 'about') assert.match(await p.locator('.doc-title .t-small').textContent(), /^Last updated \d{1,2} [A-Z][a-z]+ 2026$/);
+      assert.match(await p.locator('.doc-title .t-small').textContent(), /^Last updated \d{1,2} [A-Z][a-z]+ 2026$/);
       assert.deepEqual(await p.locator('.doc-section h2').allTextContents(), spec.sections);
       assert.deepEqual(p.errors, []);
     });
