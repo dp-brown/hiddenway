@@ -6,7 +6,7 @@ const H = require('./helpers.js');
 
 const PAGES = {
   methodology: { eyebrow: 'METHODOLOGY', h1: 'How the numbers work', sections: ['What this does', 'The 60% trap', 'Adjusted net income', 'Pension contributions', 'The After figures', 'Dividends, savings and rental', 'National Insurance', 'What it does not cover', 'Where the rates come from'] },
-  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['Who I am', 'Why I built this', 'What HiddenWay is', 'Before you act', 'Get in touch'] },
+  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['Who I am', 'Why I built this', 'What HiddenWay is', 'Get in touch'] },
   privacy: { eyebrow: 'PRIVACY', h1: 'Privacy', sections: ['The short version', 'Who we are', 'How we count visits', 'Feedback', 'What we don’t collect', 'Your rights', 'Changes'] },
 };
 const url = name => 'file://' + path.resolve(__dirname, `../../${name}.html`);
@@ -59,6 +59,15 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
       assert.deepEqual(col, [360, 600], 'rail 200 + gap 40 + page margin 120');
     });
   }
+
+  await t.test('about and methodology: same disclaimer in the info callout', async () => {
+    const core = 'This is not financial advice. The figures are illustrative: they show what the numbers do, not what you should do. Check your own position with a regulated financial adviser or HMRC before you act.';
+    for (const name of ['about', 'methodology']) {
+      const p = await open(name);
+      assert.equal(await p.locator('.callout--info .t-body-trust').textContent(), 'Check before you act');
+      assert.ok((await p.locator('.callout--info .t-body-regular').allTextContents()).includes(core), `${name}: shared disclaimer wording`);
+    }
+  });
 
   await t.test('methodology: lists, callout and the copy decisions', async () => {
     const p = await open('methodology');
