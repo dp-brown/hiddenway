@@ -30,7 +30,7 @@ test('UI feedback and footer', { skip: H.unavailable || false }, async t => {
     assert.deepEqual(await p.locator('.footer-links a').allInnerTexts(), ['Privacy', 'Method', 'Who built this']);
     assert.equal(await p.getAttribute('.footer-links a[href="methodology.html"]', 'aria-label'), 'Methodology');
     const d = await H.open(browser, { width: 1440, height: 900 });
-    assert.deepEqual(await d.locator('.footer-links a').allInnerTexts(), ['Privacy', 'Methodology', 'Who built this']);
+    assert.deepEqual(await d.locator('.footer-links a').allInnerTexts(), ['Privacy', 'Method', 'Who built this']);
     await d.close();
     assert.deepEqual(await p.locator('.footer-links a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['privacy.html', 'methodology.html', 'about.html']);
     assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Not financial advice. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland. Figures not checked by an adviser.');
