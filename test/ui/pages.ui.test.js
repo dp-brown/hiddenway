@@ -47,7 +47,7 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
     await t.test(`${name}: footer matches the calculator, links reach the other pages and home`, async () => {
       const p = await open(name);
       assert.deepEqual(await p.locator('.footer-links a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['privacy.html', 'methodology.html', 'about.html']);
-      assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland. Figures not checked by an adviser.');
+      assert.equal(await p.locator('.footer-note').textContent(), '©2026 HiddenWay. Not financial advice. Based on 2026/27 HMRC rates for England, Wales & Northern Ireland. Figures not checked by an adviser.');
       assert.equal(await p.getAttribute('.logo', 'href'), 'index.html');
     });
 
