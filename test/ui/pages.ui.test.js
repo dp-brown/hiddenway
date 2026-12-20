@@ -61,7 +61,7 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
   }
 
   await t.test('about and methodology: same disclaimer in the info callout', async () => {
-    const core = 'This is not financial advice. The figures are illustrative: they show what the numbers do, not what you should do. Check your own position with a regulated financial adviser or HMRC before you act.';
+    const core = 'This is not financial advice. The figures are illustrative. Check your own position with a regulated financial adviser or HMRC before you act.';
     for (const name of ['about', 'methodology']) {
       const p = await open(name);
       assert.equal(await p.locator('.callout--info .t-body-trust').textContent(), 'Check before you act');
