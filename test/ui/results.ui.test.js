@@ -103,3 +103,14 @@ test('UI results', { skip: H.unavailable || false }, async t => {
     }
   });
 });
+
+test('desktop: the breakdown Show/Hide link sits beside its title, not alone at the far edge', { skip: H.unavailable || false }, async t => {
+  const browser = await H.launch();
+  t.after(() => browser.close());
+  const p = await H.open(browser, { width: 1440, height: 900 });
+  await H.renderWith(p, { earningType: 'paye', salary: 60000, dividends: 0, savings: 0, rental: 0, giftAid: 0, employer: { amount: 0, unit: 'gbp' }, contributions: [{ method: 'relief_at_source', amount: 8000, unit: 'gbp' }] });
+  await p.click('.accordion-toggle');
+  await p.waitForFunction(() => document.querySelector('.accordion-label').textContent === 'Show');
+  const gap = await p.evaluate(() => document.querySelector('.accordion-toggle').getBoundingClientRect().left - document.querySelector('#breakdown-title').getBoundingClientRect().right);
+  assert.ok(gap >= 0 && gap <= 40, `toggle is ${gap}px from the title`);
+});

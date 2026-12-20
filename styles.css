@@ -441,3 +441,8 @@ body.has-results .scroll-room { display: none; }
   .footer-links .short { display: none; }
   .footer-links .long { display: inline; }
 }
+
+/* Desktop: the Show/Hide link sits beside the title. At full width it floated alone at the far right when collapsed. */
+@media (min-width: 1024px) {
+  .accordion-row { justify-content: flex-start; gap: var(--spacing-md); }
+}
