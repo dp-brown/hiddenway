@@ -6,7 +6,7 @@ const H = require('./helpers.js');
 
 const PAGES = {
   methodology: { eyebrow: 'METHODOLOGY', h1: 'How the numbers work', sections: ['What this does', 'The 60% trap', 'Adjusted net income', 'Pension contributions', 'The After figures', 'Dividends, savings and rental', 'National Insurance', 'What it does not cover', 'Where the rates come from'] },
-  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['Who I am', 'Why I built this', 'What HiddenWay is', 'Get in touch'] },
+  about: { eyebrow: 'ABOUT', h1: 'Who built this', sections: ['Who I am', 'Why I built this', 'What HiddenWay is', 'Before you act', 'Get in touch'] },
   privacy: { eyebrow: 'PRIVACY', h1: 'Privacy', sections: ['The short version', 'Who we are', 'How we count visits', 'Feedback', 'What we don’t collect', 'Your rights', 'Changes'] },
 };
 const url = name => 'file://' + path.resolve(__dirname, `../../${name}.html`);
@@ -60,13 +60,13 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
     });
   }
 
-  await t.test('about and methodology: same disclaimer in the info callout', async () => {
+  await t.test('about: caveat is plain text; methodology keeps the shared disclaimer in the info callout', async () => {
     const core = 'This is not financial advice. The figures are illustrative. Check your own position with a regulated financial adviser or HMRC before you act.';
-    for (const name of ['about', 'methodology']) {
-      const p = await open(name);
-      assert.equal(await p.locator('.callout--info .t-body-trust').textContent(), 'Check before you act');
-      assert.ok((await p.locator('.callout--info .t-body-regular').allTextContents()).includes(core), `${name}: shared disclaimer wording`);
-    }
+    const a = await open('about');
+    assert.equal(await a.locator('.callout').count(), 0);
+    assert.ok((await a.locator('.doc-section', { hasText: 'Before you act' }).textContent()).includes('This is not financial advice.'));
+    const m = await open('methodology');
+    assert.ok((await m.locator('.callout--info .t-body-regular').allTextContents()).includes(core));
   });
 
   await t.test('methodology: lists, callout and the copy decisions', async () => {
