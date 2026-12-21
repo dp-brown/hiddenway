@@ -60,6 +60,15 @@ test('UI document pages', { skip: H.unavailable || false }, async t => {
     });
   }
 
+  await t.test('about: caveat is plain text; methodology keeps the shared disclaimer in the info callout', async () => {
+    const core = 'This is not financial advice. The figures are illustrative. Check your own position with a regulated financial adviser or HMRC before you act.';
+    const a = await open('about');
+    assert.equal(await a.locator('.callout').count(), 0);
+    assert.ok((await a.locator('.doc-section', { hasText: 'Before you act' }).textContent()).includes('This is not financial advice.'));
+    const m = await open('methodology');
+    assert.ok((await m.locator('.callout--info .t-body-regular').allTextContents()).includes(core));
+  });
+
   await t.test('methodology: lists, callout and the copy decisions', async () => {
     const p = await open('methodology');
     const lists = await p.locator('.doc-section', { hasText: 'Pension contributions' }).locator('li').count();
